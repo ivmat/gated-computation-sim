@@ -1,0 +1,908 @@
+\documentclass[11pt]{article}
+\emergencystretch=2em
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\conv}{\mathrm{conv}}
+\title{A Structural Theory of System Organization:\\Requirements, Authority and Change\\in Gated Computation}
+\author{Ivo Matija\v{s}evi\'c}
+\date{December 2026}
+\hypersetup{pdftitle={A Structural Theory of System Organization: Requirements, Authority and Change in Gated Computation},pdfauthor={Ivo Matija\v{s}evi\'c}}
+\newcommand{\paperdoi}{DOI \href{https://doi.org/10.5281/zenodo.24945727}{10.5281/zenodo.24945727}}
+\newcommand\blfootnote[1]{\begingroup\renewcommand\thefootnote{}\footnote{#1}\addtocounter{footnote}{-1}\endgroup}
+\begin{document}
+\maketitle
+\blfootnote{\textcopyright~2026 Ivo Matija\v{s}evi\'c.\ This work is licensed under a Creative Commons
+Attribution 4.0 International (CC BY 4.0) license, \url{https://creativecommons.org/licenses/by/4.0/}.\ Preprint, \paperdoi.}
+\begin{abstract}
+Parts I--VII of this series study verification floors, mechanization, risk and allocation for gated computation.
+This paper, Part VIII, asks which distinctions a structural description needs to answer specified questions about an organized system.
+Each of seven interpreted distinctions is irredundant for at least one of those questions in the stated model.
+Full semantics determines the answers, with computability conditional on effective predicates, value operations and authorization.
+Containment, use and permission answer different questions.
+The remaining results state conditions for interface stability, substitution, confinement, capacity and risk comparisons.
+A scoped ceiling separates coordination over a subtree, which nests, from nonempty disjoint own grants, which do not.
+Over the same records, out-of-range assignments are refused under an unchanged declaration rather than repaired, sound monitors refute only finite bad prefixes, health is a monotone fold that never reports better than its inputs, and recovery is accepted by the monitor and backup by a restore.
+The results also distinguish forward readability from transitive language inclusion.
+The results do not establish a universally smallest ontology or behavioral conformance to declared contracts.
+These are mathematical models, not measurements.
+\end{abstract}
+
+
+\section{Introduction}
+
+This paper is Part~VIII of the gated-computation series.
+Part~IX, \emph{Acceptance as Admission: Evidence, Authority and Verdicts in Gated Computation}, builds on this structural model and connects it to the acceptance paper~\cite{p9,acc}.
+Parts~I--III supply verification-floor and blind-spot context~\cite{p1,p2,p3}.
+Part~IV supplies mechanization and reference-agreement context~\cite{p4}.
+Part~V cautions about fault-process assumptions~\cite{p5}.
+Parts~VI and VII supply robust-admissibility, severity and resource-allocation context~\cite{p6,p7}.
+This paper asks how a structural description answers questions about persistence, composition, state, history and authority.
+
+This paper describes organized systems: their parts, dependencies, boundaries, state, changes and authority. An operating system, a firm, a software service and a configuration system can all instantiate it. The results apply to any such system whose description satisfies the stated assumptions. A finite containment forest is a modeling assumption, not a claim that every social or physical relation forms a tree. Other relations belong in the dependency graph.
+
+The main results connect an explicit requirement list to seven interpreted distinctions. A further section treats operational state over the same records: configuration ranges, monitors, health and recovery. A scoped-ceiling result separates coordination over a subtree from each system's own grant. They establish irredundancy and sufficiency within this model. They do not establish a universally smallest ontology or executable implementation. Behavioral conformance to declared contracts is outside the model. Structural well-formedness does not establish security, legitimate governance or organizational viability.
+
+A node is the entity primitive. A system is a node marked with a control role and a declared interface. Containment, use, identity, kinds, value sources, history and authorization answer different questions. Authorization is a supplied relation. It can represent many institutional or technical arrangements.
+
+\paragraph{Contributions.}
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+
+\item A finite structural model, explicit requirement answers and seven reducts (Definitions~\ref{system-description}--\ref{interpreted-distinction}).
+\item Irredundancy relative to those reducts and requirements, and conditional computational sufficiency (Theorems~\ref{core-irredundancy} and~\ref{core-sufficiency}), with four structural-core results on markers, identity, kind locality, and intended and observed values (Propositions~\ref{marker-not-containment}--\ref{intended-observed-unknown}).
+\item Conditions for composition, interface stability, authorization, substitution and capacity, and a scoped ceiling in which coordination nests and own grants do not (Propositions~\ref{containment-forest}--\ref{scoped-ceiling}).
+\item Risk and availability bounds (Propositions~\ref{unbounded-loss-floor}--\ref{capacity-loss-premise}).
+\item Operational state over the same records: configuration, monitors, health and recovery (Definition~\ref{operational-state} and Propositions~\ref{configuration-refused-not-clamped}--\ref{recovery-accepted-by-monitor}).
+\item Interface refinement, a disagreement bound and a counterexample to transitive forward readability (Propositions~\ref{refinement-narrows-free-pairs}--\ref{disagreement-bounds-fault-gap} and Example~\ref{compatibility-not-transitive}).
+
+\end{enumerate}
+
+\paragraph{Scope and status of the results.}
+
+A proven result holds under its stated premises. A counterexample refutes the indicated unrestricted claim. Credit distinguishes definitions, new results in this model and classical results in this framing. A heuristic is a suggested modeling practice, not a theorem.
+
+
+\section{Model}
+
+\begin{definition}[Descriptions and candidate transitions]\label{system-description}
+
+A structural state is a finite structure with the following data. Handle-valued references are distinguished from literal values, even when their printed names coincide.
+
+\begin{description}[leftmargin=0pt,labelindent=0pt,labelwidth=0pt,labelsep=0pt,style=nextline,itemsep=4pt]
+\item[{Active nodes and active edges}] Disjoint finite sets of handles; their union is the active carrier set.
+\item[{Used handles}] Every handle created so far, including inactive handles.
+\item[{Containment}] A partial function from active nodes to active nodes.
+\item[{Use}] Each edge has a source node and a target node. Parallel edges and cycles are permitted.
+\item[{Kinds}] Each active carrier has one declared kind. A declaration gives attribute types, action classes and a predicate in a fixed first-order language over the finite state.
+\item[{Records}] Tuples \texttt{(carrier, attribute, value, source, stamp)}. Source is intended or observed. Unknown, written $\bot$, is a distinguished value, not a default.
+\item[{Roles}] Declared role names with nonempty sets of active node holders. A role is a structural responsibility label. Holding it confers no permission by itself.
+\item[{System markers}] A partial map from nodes to pairs \texttt{(control role, face attributes)}. An empty face is permitted.
+\item[{Obligations}] Identified records with an owing handle, a beneficiary handle and an outstanding or discharged status.
+\item[{Lineage}] Facts from a retired predecessor handle to successor handles.
+\end{description}
+
+Records form an unordered collection with multiplicity. Storage order has no meaning. The current value of an attribute from a source is the value of its greatest-stamp record from that source. It is $\bot$ if none exists. Stamps are totally ordered. Each carrier, attribute and source has at most one record at a given stamp. Kind predicates read intended values. Observed mismatches do not invalidate a state. Types and declared attribute names constrain records of active carriers; retained records of retired carriers are historical data.
+
+A state is \textbf{well-formed} when containment is acyclic; edge ends and containers are active nodes; each active carrier has a declared kind; its current intended values satisfy its kind predicate; holders are active nodes; markers name declared roles and declared attributes; and every forest root has a marker. Outstanding obligations have active owing handles. Beneficiaries, discharged owing handles, record carriers and lineage endpoints name used handles. Every active handle is used.
+
+Each state also has an interpretation of the authorization relation in Definition~\ref{abstract-authorization}. Its extension need not be finite or computable. Thus the structural part is finite; finiteness alone does not make authorization decidable. It is not an approval protocol.
+
+A \textbf{request} is either a read by a party of a carrier attribute, or a finite bundle of operations proposed by a party. Parties are active nodes. Requests include operation payloads. The structural operation vocabulary is:
+
+\begin{description}[leftmargin=0pt,labelindent=0pt,labelwidth=0pt,labelsep=0pt,style=nextline,itemsep=4pt]
+\item[{Assign an intended value}] Active carrier and declared attribute; append the intended record at the event stamp.
+\item[{Create node or edge}] A never-used handle and declared kind; add the active carrier and used handle. An edge also names its ends.
+\item[{Retire carrier}] Active carrier; clear its active membership, kind, containment, marker and edge ends as applicable. Keep records, used membership and obligations.
+\item[{Set or clear a container}] Active node; set or remove that node's parent.
+\item[{Set a carrier's kind}] Active carrier; name a declared kind.
+\item[{Set or clear a marker}] Active node; set or remove its control-role and face pair.
+\item[{Add, replace or remove a kind declaration}] Add requires absence; replace or remove requires presence.
+\item[{Add, replace or remove a role}] Add requires absence; replace or remove requires presence. A role replacement supplies its holder set.
+\item[{Add, reassign or discharge an obligation}] Add requires a fresh obligation id; reassign or discharge requires an outstanding obligation.
+\item[{Record lineage}] The predecessor was active before this bundle, is retired by it, and every successor is created by it.
+\item[{Invoke a declared action}] Active carrier and an action declared by its kind; record the invocation in the history, with no structural effect.
+\end{description}
+
+A bundle's operations read the same preceding state. Carrier-activity preconditions also allow carriers created in that bundle, except that lineage predecessors must already be active. Declaration and role preconditions use the preceding state. Operations must have disjoint write sets. Assignment writes its carrier--attribute pair. Creation writes the carrier's membership, kind and used-handle entries, and an edge's endpoints. Retirement writes the carrier's membership, kind, container, marker and endpoint entries. Each other structural update writes the named map entry or obligation id; an action writes an invocation slot identified by carrier and action class. Containment, marker and attribute updates are separate from node creation and may accompany it. The simultaneous result must be well-formed. No operation silently repairs another object's references.
+
+An \textbf{observation} appends one observed record at its event stamp to an active carrier's declared attribute. This records an input to the description; it grants no read or action permission. An \textbf{admitted history} starts with a well-formed genesis with empty lineage. Every subsequent event has a stamp above all preceding stamps and genesis record stamps. Every change passes the structural preconditions, authorization under Definition~\ref{abstract-authorization} for the whole request, and well-formedness of its simultaneous result. Observations meet the record conditions. External effects of actions enter the description only through later observations.
+
+A \textbf{candidate history} uses the same state shape, stamps and deterministic structural fold, but can contain ill-formed states or unauthorized changes. It records proposed transitions, not a claim that they executed. This permits questions about well-formedness and admission to have different answers. Authorization interpretations are supplied at each candidate state; no rule for revising them is assumed.
+
+A candidate's containment may have cycles. For a node $n$, start with $n$ visited and follow the container map. Append each unvisited parent and mark it visited. Stop before a repeat or when no parent exists. This finite sequence is its \textbf{container chain}. Its members are its \textbf{strict ancestors}, ordered by first encounter. Thus $n$ is never its own strict ancestor.
+
+A \textbf{system} is a marked node. An \textbf{element} is an unmarked node. A node's parts are the other nodes that reach it through containment. Containment here is the parent map of a description; it is not the fault containment of Part VII. Its subtree includes itself and those parts, even in a cyclic candidate. A system uses a node when it or one of its parts has a use edge to that node and the target lies outside its subtree. Its face is the declared set of attributes in its marker.
+
+\end{definition}
+
+\begin{proof}
+
+These clauses define the model and its fold. Disjoint writes to state cells commute. Record insertion order does not change the record collection. A container walk visits each node at most once, so it terminates even on a cyclic candidate.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Atomic structural bundles are a semantic assumption. They do not establish distributed transactions or exactly-once external effects. Authorization changes, recovery protocols and time-dependent decisions require an explicit instantiation. Histories can repeat an authorized request.
+
+\par\noindent\textit{Credit.} Definition. The organization of the description is specific to this model. Intended and observed state follows the distinction exemplified by RFC 8342. Information hiding and mediated access have the predecessors described in Related work.
+
+\begin{definition}[Requirement answers]\label{system-requirements}
+
+Each question is evaluated at a specified state, event or pair of occurrences in a finite candidate history.
+
+\begin{description}[leftmargin=0pt,labelindent=0pt,labelwidth=0pt,labelsep=0pt,style=nextline,itemsep=4pt]
+\item[{Q1 Persistence}] Are two occurrences the same handle? Separately, is there a lineage path between them?
+\item[{Q2 Composition}] What is the finite container chain defined in Definition~\ref{system-description}?
+\item[{Q3 Use}] Which nodes does a system use outside its subtree?
+\item[{Q4 Vocabulary}] Is an attribute declared for this carrier, and is the state well-formed under the kind declarations?
+\item[{Q5 State}] What are the current intended and observed values? Are they different, or is either unknown?
+\item[{Q6 History}] What was genesis, and which operations were grouped into which ordered events?
+\item[{Q7 Change authority}] Is the specified proposed change structurally valid and authorized by Definition~\ref{abstract-authorization}?
+\item[{Q8 Read authority}] Is the specified party authorized to read the specified attribute?
+\item[{Q9 Escalation}] What is the first marked node in that chain, or is there none?
+\item[{Q10 Declared effects}] Which action classes and boundary contracts are declared, and is a specified action request authorized?
+\end{description}
+
+\end{definition}
+
+\begin{proof}
+
+These are definitions of requirement answers, not an assertion that every system needs every answer. Definition~\ref{system-description} makes Q2 finite on every candidate. Its order makes Q9 unique. In the cycle $x\to y\to x$, Q2 at $x$ is $(y)$. If $y$ is marked, Q9 at $x$ is $y$.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Contracts in Q10 are declared attributes on nodes or use edges. Q10 does not assert that behavior meets them. Q7 does not validate credentials or reconstruct an authorization protocol. Q8 and Q10 ask about particular requests; they do not require enumeration of an infinite authorization relation.
+
+\par\noindent\textit{Credit.} Definition of the questions addressed here.
+
+\begin{definition}[Reducts and relative irredundancy]\label{interpreted-distinction}
+
+The full semantics is the sequence of candidate states, their authorization interpretations and the events that produce them. Define seven reducts. They need not themselves be well-formed states or executable histories.
+
+\begin{description}[leftmargin=0pt,labelindent=0pt,labelwidth=0pt,labelsep=0pt,style=nextline,itemsep=4pt]
+\item[{identity}] Persistent handle names, used sets and lineage. Independently at each state, take all active handles up to bijection; relabel every retained handle occurrence in that state and its producing event. Map retained references to inactive handles to one anonymous tombstone. Erase each change's operation bundle, including copies inside authorization arguments. Keep event kind and stamp.
+\item[{containment}] The container map and all container-update operations.
+\item[{use}] Edge endpoints in states and creation operations. Keep edge membership, handles, kinds and attributes.
+\item[{kind}] Carrier kind labels, declarations and predicates. Replace kinds in operations by a universal unrestricted kind.
+\item[{source}] Source tags on records. Keep values and stamps.
+\item[{journal}] All but the final state; erase record stamps there. Keep record multiplicity and all other final data, including authorization.
+\item[{authority}] The interpreted authorization relation in every state. Keep roles, holders and system markers as structural labels.
+\end{description}
+
+Every transformation acts on all represented copies of the named data, including typed references in declarations, operation payloads and authorization arguments. It does not evaluate an erased predicate or recompute authorization from an erased field. If transformed relation entries collide, retain their tagged entries as a multiset; a reduct is information, not a replacement policy. Literal values remain literal. Data not named in a component description remain present.
+
+Compare record collections without storage order and retain multiplicity after erasure. Authorization denotes a relation, not its storage encoding. In a default-value representation with finite exceptions, discard exceptions equal to the default before taking a reduct. Transform the remaining exceptions and retain their multiplicity if they collide.
+
+A question is \textbf{determined} by a reduct when its answer is a function of that reduct. A component is \textbf{irredundant for a question} when full semantics determines its answer but its reduct does not.
+
+\end{definition}
+
+\begin{proof}
+
+This is a definition of semantic distinguishability.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Seven is a count of interpreted distinctions in this presentation. It is not a lower bound on mechanisms or encodings. Auxiliary data such as system markers remain in the full semantics. An authorization relation can duplicate structural information; the existence of such redundancy in one instance does not invalidate an existential irredundancy witness.
+
+\par\noindent\textit{Credit.} Definition of the comparison model.
+
+\begin{definition}[Faces and enforced interfaces]\label{face-and-depth}
+
+Let $X$ be a system's reachable internal states. An information face is a specified map $\varphi:X\to Y$. A field face projects the declared interface attributes. An enforced interface permits the modeled outside interactions only through its declared fields and operations, subject to Definition~\ref{abstract-authorization}.
+
+\end{definition}
+
+\begin{proof}
+
+These clauses fix the terms used by Proposition~\ref{encapsulation} and Proposition~\ref{refinement-narrows-free-pairs}.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Declaring a face does not enforce it. The reachable set and allowed interactions must be stated. No canonical choice of face is assumed.
+
+\par\noindent\textit{Credit.} Definition in the information-hiding tradition of Parnas.
+
+\begin{definition}[Abstract authorization]\label{abstract-authorization}
+
+At a state $\Delta$, let $\mathsf A_\Delta(p,r)$ be a supplied truth-valued relation on parties and requests. A well-typed read is permitted exactly when the relation holds. A proposed change is admitted exactly when its structural preconditions hold, its write sets are disjoint, its result is well-formed, and $\mathsf A_\Delta(p,r)$ holds for the complete bundle. Action invocations use the same rule.
+
+One can instantiate the relation with an access matrix in an operating system, a firm's delegation policy, or a configuration service's policy predicate. The relation can distinguish reads, writes and actions. It can allow a bundle while denying its parts, or the reverse. No decomposition into individual permissions is assumed.
+
+\end{definition}
+
+\begin{proof}
+
+This defines admission; it does not derive permission from containment or use.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} A relation determines a mathematical answer without necessarily supplying an algorithm. Executable admission requires a decision procedure for the queried relation. Permission does not establish that a proposed transition is well-formed. Structure alone never establishes authorization.
+
+\par\noindent\textit{Credit.} Definition. Complete mediation and least privilege are classical principles of Saltzer--Schroeder; this relation specifies neither their implementation nor a proof of their enforcement.
+
+\begin{definition}[Robust admissibility]\label{robust-admissibility}
+
+Fix a decision class, a horizon, a nonempty compatible model class $\mathcal C_a$ for each option $a$, a nonnegative horizon loss $L_a$, and a finite budget $K\ge0$. Define $D_P(a)=\mathbb E_P L_a$. The option is robustly admissible when $\sup_{P\in\mathcal C_a}D_P(a)\le K$. Options may be a human procedure, an automated procedure or a checked procedure.
+
+If damage is additive over occurrences and its conditional expected amount per occurrence is the same constant $S$, then $D_P(a)=\mathbb E_P N_a\,S$. For $S>0$, $K/S$ is an allowance for expected occurrences. For $S=0$, this factor restricts none; other loss terms still matter. A cost of the union of damaged objects is generally not the sum of costs over occurrences.
+
+\end{definition}
+
+\begin{proof}
+
+The criterion is a definition. The factorization follows by summing conditional expectations, assuming finite expectations or nonnegative sums.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Compatibility and loss are inputs, not estimated facts. Neither structural admission nor a small lower bound on risk proves robust admissibility. General horizon loss must be computed directly when factorization fails.
+
+\par\noindent\textit{Credit.} Definition adopted from the robust-decision framing of Part VI. No correspondence to a numbered theorem of that paper is claimed.
+
+\begin{definition}[Configuration items, monitors and health]\label{operational-state}
+
+Records, stamps and sources are those of Definition~\ref{system-description}. Here stamps are rational numbers: differences measure elapsed time in one unit, and every stamp has later stamps. This specializes Definition~\ref{system-description}'s total order. An evaluation stamp $\nu$ is a stamp not below any record stamp it reads. Evaluations are ordered with events: an evaluation at $\nu$ is taken only when no later event carries a stamp at or below $\nu$.
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item A \textbf{configuration item} is a declared attribute whose kind predicate requires its current intended value to lie in a declared range $R$ or to be $\bot$. It may declare a default; the kind predicate then also requires the default to lie in $R$, so a declaration change that leaves a default outside a narrowed range fails well-formedness wherever the kind has a carrier. Its configured value is its current intended value when an intended record exists, so an explicit $\bot$ record reads $\bot$. With no intended record it is the default, or $\bot$ when there is no default.
+\item A \textbf{derived value} is a function of the records whose stamps lie in a stated window. It is computed, not recorded. A cached derived value carries its function, its window and the stamp up to which it read its inputs.
+\item A \textbf{monitor} is attached to one system. It declares a finite set of inputs, each an active carrier and a declared attribute read from observed records, with a rational maximum age $a\ge0$; a predicate $\beta$ on pairs $(\sigma_\nu,\nu)$, where $\sigma_\nu$ is the collection of observed records with stamp at most $\nu$; and a finite list of causes. Its verdict at $\nu$ is \texttt{not-ok} when $\beta(\sigma_\nu,\nu)$ holds; otherwise \texttt{unknown} when some input has no observed record, or its latest observed record has a stamp below $\nu-a$; otherwise \texttt{ok}. Each verdict other than \texttt{ok} names a cause from the list.
+\item A \textbf{deadline monitor} declares an anchor attribute and a discharge attribute of a named carrier, read from observed records, and a deadline $D\ge0$. Its predicate holds at $\nu$ when some anchor record has stamp $t$ with $\nu-t>D$ and no discharge record has a stamp in $(t,\nu]$.
+\item The \textbf{child systems} of a system $s$ are the systems whose nearest marked strict ancestor is $s$. The \textbf{health} of $s$ folds the verdicts of the monitors attached to $s$ and the health of its child systems: \texttt{not-ok} if any input is \texttt{not-ok}; otherwise \texttt{unknown} if any input is \texttt{unknown} or there is no input; otherwise \texttt{ok}.
+\item An \textbf{episode} of a monitor opens at an evaluation whose verdict is not \texttt{ok} while no episode of that monitor is open. It closes at the first later evaluation of the same monitor whose verdict is \texttt{ok}.
+\end{itemize}
+
+\end{definition}
+
+\begin{proof}
+
+These clauses define terms over Definition~\ref{system-description} records. Proposition~\ref{containment-forest} makes the child relation a forest, so health is defined by induction on height in a well-formed state.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} These definitions add no question to Definition~\ref{system-requirements} and no distinction to Definition~\ref{interpreted-distinction}. A monitor reads only recorded observations. Its \texttt{ok} verdict states that its predicate does not hold and its inputs are fresh; it is not a proof that the monitored behavior is correct. The mapping differs from three-valued temporal logic, where a safety property with no violation yet can remain inconclusive.
+
+\par\noindent\textit{Credit.} Definition. Declared ranges and defaults follow common configuration practice. The monitor follows runtime verification (Bauer, Leucker and Schallhart, ACM TOSEM 20(4), 2011) with a deliberately different verdict mapping. Health uses the strong conjunction of Kleene's three-valued logic (1952).
+
+\section{The structural core}
+
+\begin{theorem}[Seven distinctions are irredundant for these requirements]\label{core-irredundancy}
+
+Each of Definition~\ref{interpreted-distinction}'s seven components is irredundant for at least one question in Definition~\ref{system-requirements}. This is relative to these reducts and requirements, not universal architectural minimality.
+
+\end{theorem}
+
+\begin{proof}
+
+Use kinds with true predicates unless specified. All nodes have one common kind with attributes \texttt{a}, \texttt{b}, \texttt{quota}, and \texttt{v}. Each root has an empty-face marker naming its own role, held by that root. Extra nodes are contained. Unmentioned records, obligations and lineage are empty. Authorization is constantly true except in the authority pair. Unless a pair states otherwise, all stamps and unchanged fields agree between its two histories.
+
+\begin{description}[leftmargin=0pt,labelindent=0pt,labelwidth=0pt,labelsep=0pt,style=nextline,itemsep=4pt]
+\item[{identity}] \textit{Complete pair construction.} Genesis has roots $p,q$ and element $x$ in $p$. One event moves $x$ to $q$. In the other history one event retires $x$, creates fresh $y$, and puts $y$ in $q$, with no lineage. Both events have the same party, kind and stamp. \textit{Different answer.} Q1: the element now in $q$ is the old $x$ only in the first history.
+\item[{containment}] \textit{Complete pair construction.} One-state histories have roots $p,q$ and element $x$. Put $x$ in $p$ or in $q$. \textit{Different answer.} Q2 differs; Q9 names different marked ancestors.
+\item[{use}] \textit{Complete pair construction.} One-state histories have root $r$, marked child $s$, elements $e,f$ in $r$, and an edge $u$ from $s$ to $e$ or $f$. Both targets lie outside $s$. \textit{Different answer.} Q3: $s$ uses $e$ only in the first state.
+\item[{kind}] \textit{Complete pair construction.} One-state histories have root $r$ with intended \texttt{quota=1}. Its sole declaration permits \texttt{quota} in one state and omits it in the other. \textit{Different answer.} Q4: declaration validity is true or false. Candidate states may be ill-formed.
+\item[{source}] \textit{Complete pair construction.} One-state histories have records of \texttt{v} with values 5, 7, 7 at stamps 1, 2, 3. Sources are intended, observed, intended or intended, observed, observed. \textit{Different answer.} Q5: current values are (7,7) or (5,7).
+\item[{journal}] \textit{Complete pair construction.} Genesis has root $r$, intended \texttt{a=b=0}, and predicate \texttt{a=b}. One history assigns both to 1 in one event. The other assigns \texttt{a=1} and then \texttt{b=1} in two events. \textit{Different answer.} Q6: one bundle or two; the split has an ill-formed intermediate state.
+\item[{authority}] \textit{Complete pair construction.} Identical well-formed genesis states and one \texttt{v=1} assignment. The supplied authorization relation is constantly true in one history and constantly false in the other. \textit{Different answer.} Q7: admitted or refused. The structural fold agrees.
+\end{description}
+
+For identity, each corresponding state is isomorphic after independently renaming its active handles. Used sets, lineage and bundles are erased; no permission data encode continuity because authorization is constant. The original element persists in exactly one history. For containment, use, kind and source, exactly the field in the indicated reduct differs. For journal, final records have the same carriers, attributes, values, sources and multiplicities; only their stamps differ. All other final data agree. For authority, only the relation differs; there are no approvals or permission-dependent effects in the structural fold.
+
+Thus the two reducts in every case are equal. The question answers differ. No function of that reduct can give both answers. Theorem~\ref{core-sufficiency} shows that full semantics determines each answer.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Candidate transitions include denied proposals. The theorem does not assert that every witness is a reachable admitted execution. It does not assert that markers or other auxiliary data can be omitted. Replacing use by containment also fails directly: two systems can use one node while it has only one container.
+
+\par\noindent\textit{Credit.} The witness-pair technique is Padoa's method (1901): two models that agree on everything but one primitive and differ on a question show that the primitive is not definable from the rest. New in this model: the model, the reducts and the seven witnesses for Definition~\ref{system-description}--Definition~\ref{interpreted-distinction} with abstract authorization.
+
+\begin{theorem}[Full semantics determines Q1--Q10]\label{core-sufficiency}
+
+The full semantics of Definition~\ref{system-description} determines each specified Q1--Q10 answer. Over a finite history, the answers are computable if the queried authorization relation is decidable and the declared predicates and value operations are effective. This is conditional computational sufficiency.
+
+\end{theorem}
+
+\begin{proof}
+
+Q1 compares handles or searches finite lineage. Q2 follows Definition~\ref{system-description}'s container walk with a visited set. It stops after at most one visit per node. Q3 computes reachability with a visited set and scans outgoing use edges. Q4 checks declarations, references and finite-state predicates. Q5 selects the greatest record stamp separately for each source. Q6 reads genesis and the ordered bundles. Q7 applies the deterministic structural fold, checks preconditions and well-formedness, then queries $\mathsf A$ on the full request. Q8 checks the read's type and queries $\mathsf A$. Q9 selects the first marked node in Q2's sequence, returning none if no entry is marked. Cycles neither erase earlier entries nor make the starting node eligible. Q10 reads kind declarations and contract records, then tests the specified action request as in Q7. These operations define answers even when no effective implementation of $\mathsf A$ is supplied.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Two remarks are not part of the claim. First, an operating system can describe a process using a shared device without containing it. A firm can describe a department's responsibility and separately specify read permission for personnel data. A software service can distinguish intended replica count from observed replica count. A configuration system can give typed dependency edges their own contract fields. These are representations, not conformance proofs. Second, read and action authority cannot be recovered from write authority in general: take two relations agreeing on every write request but differing on one read, or one action, respectively; Q8 or Q10 differs. Nothing here forces the relation to distinguish those effects in every application. Without an authorization interpretation Q7, Q8 and the permission part of Q10 are underdetermined. Without a decision procedure they need not be computable. Abstract authorization under Definition~\ref{abstract-authorization} does not by itself prevent a repeated request. Wall-clock dynamics are not needed for these questions; a time-sensitive policy must supply its time inputs.
+
+\par\noindent\textit{Credit.} New in this model: sufficiency with a supplied authorization interpretation.
+
+\begin{proposition}[Containment does not determine the system marker]\label{marker-not-containment}
+
+A node may contain parts whether marked or unmarked. With equal containment, changing an internal node's marker can change Q9 for its descendants.
+
+\end{proposition}
+
+\begin{proof}
+
+Let $p$ be in $g$ and $g$ in marked root $r$. Declare roles for both $g$ and $r$ in both states. Mark $g$ in one state only. The nearest marked strict ancestor of $p$ is then $g$ or $r$.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Root markers are required by Definition~\ref{system-description}. Choosing which other nodes to mark is a modeling decision, not a consequence of recursive viability.
+
+\par\noindent\textit{Credit.} The marker is a definition. Its independence from containment is an elementary result in this framing. Recursive organization has a predecessor in Beer's VSM.
+
+\begin{proposition}[Identity under movement and succession]\label{identity-by-assignment}
+
+No function of path and content is both invariant under every move and separating for equal-content twins at different paths. Under Definition~\ref{system-description}, admitted changes preserve the active owing handles of outstanding obligations, active holders, handle freshness (no created handle was used before) and acyclic lineage.
+
+\end{proposition}
+
+\begin{proof}
+
+Twins at paths $p\ne q$ with content $c$ require $f(p,c)\ne f(q,c)$. Moving one unchanged object from $p$ to $q$ requires equality on the same arguments. For preservation, well-formedness requires active owing handles and holders. Retirement must therefore repair these references in the same bundle or fail admission. Handle freshness forbids reusing a handle. Every lineage edge goes from a handle created earlier to one created in its retirement event. Creation order strictly increases along lineage, so it has no cycle.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Same identity and succession are different answers. After a split, all newly created successors have different identities from the retired predecessor. Lineage records continuity, not handle equality.
+
+\par\noindent\textit{Credit.} Classical identity and persistent-record reasoning in this framing. Assigned handles are a definition choice.
+
+\begin{proposition}[Unused kind extensions are conditionally local]\label{kind-locality}
+
+A declaration is well-formed when it has the form of Definition~\ref{system-description}: attribute types, action classes and a predicate in the fixed first-order language. Adding a fresh unused well-formed declaration preserves structural well-formedness if every existing carrier predicate keeps its truth value. Authorization is a separate question.
+
+\end{proposition}
+
+\begin{proof}
+
+The new kind has no carriers and adds no carrier-predicate conjunct. Existing kinds and attribute types are unchanged. The remaining structural conditions agree. The stated hypothesis preserves every existing conjunct. A predicate that counts declarations can violate the hypothesis: adding a fourth declaration falsifies ``at most three declarations.'' Adding a carrier of the new kind can also change predicates that depend on that carrier.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Locality is conditional. It does not authorize the declaration change or freeze a policy that depends on declarations.
+
+\par\noindent\textit{Credit.} Classical schema-extension reasoning in this framing.
+
+\begin{proposition}[Intended values, observations and order]\label{intended-observed-unknown}
+
+Erasing source tags can erase drift information. One attribute can have both intended and observed values. Missing values remain unknown. Last-assignment semantics requires order, unless all permitted orders give the same result.
+
+\end{proposition}
+
+\begin{proof}
+
+Theorem~\ref{core-irredundancy}'s source pair has equal untagged records and different drift answers. A service can intend three replicas while observing two. With no record the definition returns $\bot$, distinct from zero. Assignments of 5 and 7 fold to different values in opposite orders. Two assignments of 5 agree in either order.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Definition~\ref{system-description} uses total event order. A partially ordered implementation needs an order or merge rule for conflicting assignments. Distinguishing unknown from a value does not itself prescribe a safe action.
+
+\par\noindent\textit{Credit.} Classical configuration semantics in this framing; RFC 8342 is a predecessor for intended and operational state.
+
+\section{Composition and control}
+
+\begin{proposition}[A containment forest gives a unique escalation chain]\label{containment-forest}
+
+Every node in a well-formed state has one finite container chain. A non-root's chain ends at a marked root; a root's chain is empty. Its nearest marked strict ancestor is unique if it exists.
+
+\end{proposition}
+
+\begin{proof}
+
+A partial function gives at most one next node. Finiteness and acyclicity force termination. A root has no parent, so its chain under Definition~\ref{system-description} is empty. Every non-root chain reaches a root, which Definition~\ref{system-description} marks. A node with no marked strict ancestor must therefore itself be a root.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} At a root Q9 returns none. A terminal handling policy is additional data. Multiple containers would destroy uniqueness. A cycle prevents arrival at a root, but Definition~\ref{system-description}'s visited-set rule still terminates.
+
+\par\noindent\textit{Credit.} Classical finite-tree reasoning in this framing. Recursive control is also a VSM antecedent.
+
+\begin{proposition}[Use, counting and authority are distinct]\label{use-not-containment}
+
+A use edge does not by itself grant permission under Definition~\ref{abstract-authorization}. A sum of base contributions over distinct nodes in a containment subtree counts each once. A sum over incoming use-edge occurrences counts a target once per edge.
+
+\end{proposition}
+
+\begin{proof}
+
+Hold the use graph fixed and choose either the constantly true or constantly false authorization relation. Permission differs. For counting, $k$ incoming edges contribute $k b$ for a target with base contribution $b$. A visited set prevents repeat visits in cyclic graph traversals.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} A particular policy may grant rights based on use; the grant then comes from that policy. Counting distinct using systems requires Definition~\ref{system-description}'s subtree definition. Deduplicating edge sources is insufficient: two parts of one system can use the same target, and nested systems can share one edge's use.
+
+\par\noindent\textit{Credit.} Classical graph counting and a definition of authority in this framing.
+
+\begin{proposition}[Stability through a specified face]\label{encapsulation}
+
+For a fixed face $\varphi:X\to Y$, an outside function $g:X\to Z$ is stable between equal-face reachable states exactly when it is constant on every fibre of $\varphi$. Equivalently, $g=h\circ\varphi$ for a function $h$ on $\varphi(X)$.
+
+\end{proposition}
+
+\begin{proof}
+
+Constancy makes $h(\varphi(x))=g(x)$ well-defined. A factorization gives equal outputs whenever face values agree. On $X=\{(0,0),(1,1)\}$, face $x_1$ and function $x_2$ factor despite reading the second coordinate.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} The claim concerns one specified interface and reachable set. Reading an internal coordinate does not automatically violate stability. Interface enforcement is an additional assumption.
+
+\par\noindent\textit{Credit.} Classical functional factorization in an information-hiding framing; Parnas is the design predecessor.
+
+\begin{proposition}[Joint changes under an explicit separation premise]\label{joint-predicate-admission}
+
+Let $W(r)$ be a bundle's write set and let $U,V$ be disjoint governed regions. Suppose authorization of any bundle touching both implies predicates $C_U(p,r)$ and $C_V(p,r)$. An admitted bundle touching both satisfies both predicates.
+
+\end{proposition}
+
+\begin{proof}
+
+Admission implies authorization by Definition~\ref{abstract-authorization}. The additional implication then yields both predicates. Splitting a bundle still requires each intermediate state to be well-formed. Assigning \texttt{a=b=1} from \texttt{a=b=0} under invariant \texttt{a=b} illustrates why a split may fail.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Definition~\ref{abstract-authorization} alone does not require joint consent, exclusive roles or independent decisions. Even the two predicates together need not be sufficient for admission.
+
+\par\noindent\textit{Credit.} Classical conjunction reasoning in this framing; the authorization premise is additional to Definition~\ref{abstract-authorization}.
+
+\begin{proposition}[Ordinary assume-guarantee substitution]\label{assume-guarantee-substitution}
+
+On a common behavior universe, let a component contract have assumption $A$ and guarantee $G$. A replacement has $A',G'$ with $A\subseteq A'$ and $G'\subseteq G$. If the environment satisfies $A$ and the replacement satisfies its guarantee under $A'$, every resulting behavior satisfies $G$. Any parent guarantee derived solely from the old guarantee and unchanged environment premises remains valid.
+
+\end{proposition}
+
+\begin{proof}
+
+An environment behavior in $A$ belongs to $A'$. The replacement then supplies $G'$, which implies $G$. Substitute that implication in the parent's derivation.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} This is a set-theoretic substitution lemma with a common vocabulary and compatible composition premises. It does not settle circular temporal assumptions or realizability. It need not preserve parent decisions: completions at times 3 and 9 both meet a bound of 10 while a decision threshold at 5 distinguishes them.
+
+\par\noindent\textit{Credit.} Classical assume-guarantee refinement in this framing. Abadi--Lamport supplies the composition predecessor; no correspondence to a numbered theorem of that paper is claimed.
+
+\begin{proposition}[Static confinement by nested permission sets]\label{nested-permission-confinement}
+
+Let $E_0,\ldots,E_d$ be permission sets on one path, with $E_{i+1}\subseteq E_i$ at every step. Then $E_d\subseteq E_0$. Choosing any subset of $E_d$ preserves this conclusion.
+
+\end{proposition}
+
+\begin{proof}
+
+Repeated transitivity of inclusion gives the first claim. One further inclusion gives the second.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} This is a static premise, not a consequence of containment or of arbitrary authorization under Definition~\ref{abstract-authorization}.
+
+\par\noindent\textit{Credit.} Classical set inclusion; least privilege is a Saltzer--Schroeder predecessor. Confinement here means permission nesting along a path, not Lampson's confinement problem.
+
+\begin{proposition}[Conditional removal of a relay]\label{relay-removal}
+
+A relay's directive mapping can be reproduced from a parent's inputs exactly when it is constant on states with the same parent inputs. Under a common compatible class and a coupling with equal directives, outputs, timing and retries, replacing a check weakly reduces robust damage if it accepts no additional bad result and rejection damage does not increase. Damage must be a common nonnegative monotone function of accepted bad results plus rejection damage.
+
+\end{proposition}
+
+\begin{proof}
+
+Proposition~\ref{encapsulation} gives the directive factorization. In each coupled outcome both loss terms weakly decrease. Expectations and then suprema preserve the inequality. An admissible old arrangement therefore has an admissible replacement under these premises.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Removal also requires the parent's authorization and sufficient capacity. Equal results require equal acceptance sets on the actual outputs. Without the coupling, changed output frequencies can raise damage despite equal acceptance sets. Extra rejection of good results can also raise damage. Any candidate replacement with a compatible model above budget is inadmissible by Definition~\ref{robust-admissibility}. None of these premises is implied by deleting a layer from a diagram.
+
+\par\noindent\textit{Credit.} Classical factorization and monotone-loss reasoning in this framing. Part VI supplies the robust-admissibility and blind-set inclusion context (Part VI, ``Production mixing and review'' (c)); no correspondence to a numbered theorem of that paper is claimed.
+
+\begin{proposition}[Capacity bounds span and depth]\label{span-depth-bound}
+
+If every control handles at most $c$ decisions per period and each directly directed part contributes a uniform $\lambda>0$ decisions per period, every span is at most $k=\lfloor c/\lambda\rfloor$. For $k\ge2$, a tree with $n$ leaves and maximum depth $d$ needs $d\ge\lceil\log_k n\rceil$. For $k<2$ it cannot branch to multiple leaves. Deciding a fraction $m<1$ of escalations elsewhere replaces $\lambda$ by $(1-m)\lambda$, weakly increasing $k$ and weakly lowering the depth bound where branching is possible.
+
+\end{proposition}
+
+\begin{proof}
+
+$k\lambda\le c$. A tree of maximum branching $k$ and depth $d$ has at most $k^d$ leaves. Lowering positive load weakly increases the floor of capacity divided by load. If $m=1$, this particular load constraint disappears.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} This is a mean-load bound. It says nothing about bursts, queues or effectiveness. Reduced load need not change the integer depth bound. The work moved elsewhere must itself be feasible and admissible.
+
+\par\noindent\textit{Credit.} Classical capacity division and tree counting. Part VII provides resource-allocation context.
+
+\begin{proposition}[Scoped ceilings: coordination nests, own grants do not]\label{scoped-ceiling}
+
+In a well-formed state, let $\mathrm{reach}(s)$ be the set of systems in the subtree of a system $s$, including $s$. Partition a universe of permission atoms into grant atoms and coordination atoms. Each system $s$ has an own grant $G(s)$ of grant atoms, and the own grants of distinct systems are disjoint. For a set $T$ of systems, $\mathrm{coord}(T)$ is a set of coordination atoms, and $T\subseteq T'$ implies $\mathrm{coord}(T)\subseteq\mathrm{coord}(T')$. The ceiling of $s$ is $\mathrm{ceil}(s)=G(s)\cup\mathrm{coord}(\mathrm{reach}(s)\setminus\{s\})$. Let $t\ne s$ be a system in the subtree of $s$.
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item $\mathrm{coord}(\mathrm{reach}(t)\setminus\{t\})\subseteq\mathrm{coord}(\mathrm{reach}(s)\setminus\{s\})$.
+\item For distinct systems $u$ and $v$, $\mathrm{ceil}(u)\cap G(v)=\emptyset$. A permission set contained in $\mathrm{ceil}(u)$ therefore holds no grant atom of another system.
+\item $\mathrm{ceil}(t)\subseteq\mathrm{ceil}(s)$ exactly when $G(t)=\emptyset$. Along a containment path, Proposition~\ref{nested-permission-confinement}'s nesting premise holds for the coordination parts and fails at each step down the path whose lower system has a nonempty own grant.
+\item Every subset of a set contained in $\mathrm{ceil}(s)$ is contained in $\mathrm{ceil}(s)$. Narrowing adds no atom.
+\end{enumerate}
+
+\end{proposition}
+
+\begin{proof}
+
+(1) Since $t$ is in the subtree of $s$, every part of $t$ is a part of $s$, so $\mathrm{reach}(t)\subseteq\mathrm{reach}(s)$. Containment is acyclic, so $s$ is not in the subtree of $t$. Hence $\mathrm{reach}(t)\setminus\{t\}\subseteq\mathrm{reach}(s)\setminus\{s\}$, and monotonicity of coord gives the inclusion. (2) $G(u)\cap G(v)=\emptyset$ by disjointness, and no coordination atom is a grant atom. (3) If $G(t)=\emptyset$, then $\mathrm{ceil}(t)$ is its coordination part, which (1) places in $\mathrm{ceil}(s)$. If $G(t)$ has an atom, that atom is in $\mathrm{ceil}(t)$ and, by (2), not in $\mathrm{ceil}(s)$. (4) Transitivity of inclusion.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Disjoint own grants and the partition of atoms are premises. Neither follows from containment or from Definition~\ref{abstract-authorization}. Placing the same grant atom in a parent's and a child's own grant violates disjointness, and (2) then fails. This result does not define which region an atom acts on. A parent's own atom whose effect writes into a child's region keeps the sets disjoint, so (2) still holds, but it defeats separation in effect; effect-based separation is outside this set theorem. The content of coordination atoms is not specified either; examples are relaying a directive, reading status, and starting or stopping a part. A coordination atom whose effect can force an arbitrary write likewise defeats separation in effect. The result is static and says nothing about how grants change. Which party holds authority at a root is instance data (Proposition~\ref{containment-forest}).
+
+\par\noindent\textit{Credit.} Classical set reasoning in a confinement framing. The split of a ceiling into an own grant and coordination atoms is a modeling choice of this paper. Least privilege is a Saltzer--Schroeder predecessor. Recursive control over autonomous parts is a VSM antecedent; detailed correspondences are not used.
+
+\section{Risk and availability}
+
+\begin{proposition}[Unbounded damage with a uniform positive error floor]\label{unbounded-loss-floor}
+
+Fix a nonempty option set $\mathcal E$ and $\ell>0$. Suppose that for every $D>0$ and every $a\in\mathcal E$, its compatible class contains a model with probability at least $\ell$ of a non-repaired erroneous effect causing horizon loss at least $D$. Loss is nonnegative. Then every such option has infinite robust expected loss and fails every finite budget.
+
+\end{proposition}
+
+\begin{proof}
+
+In the model for $D$ and $a$, expected loss is at least $\ell D$. The supremum is at least this amount for every $D$. For a budget $K$, choose $D>K/\ell$.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} The conclusion needs both unbounded compatible damage and the uniform floor. An effect outside a system's boundary does not establish either premise. Lack of repair authority alone does not establish absence of repair by others. No additivity is needed. Removing errors on a checked scope leaves all remaining loss to be evaluated by Definition~\ref{robust-admissibility}; it does not automatically make an option admissible.
+
+\par\noindent\textit{Credit.} Classical expectation bound in the robust-admissibility framing of Part VI. No correspondence to a numbered theorem of that paper is claimed.
+
+\begin{proposition}[Repair and additive severity]\label{repair-lowers-severity}
+
+For nonnegative reach probabilities $\rho_w$, costs $c_w$ and non-repair factors $\iota_w$, $S=\sum_w\rho_wc_w\iota_w$ is nondecreasing in every coordinate. This weak conclusion allows any index set and an infinite sum. For strict decrease, assume the initial severity is finite. Then lowering one $\iota_w$ by a positive amount strictly lowers $S$ when $\rho_wc_w>0$ and all other coordinates stay fixed. Under Definition~\ref{robust-admissibility}'s additive factorization, with error laws and other loss terms fixed, lowering severity weakly enlarges admissibility.
+
+\end{proposition}
+
+\begin{proof}
+
+Each summand is nondecreasing in each coordinate. Suprema of finite partial sums preserve this order. With finite initial severity, the selected summand and the sum of the others are finite. Lowering the selected factor subtracts a positive amount from that summand. Adding the unchanged remainder preserves the strict decrease. Under additive factorization, multiply by the fixed expected occurrence count and compare with the same budget.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} The conclusion need not hold for overlapping horizon damage. Two certain occurrences damage one unit-cost object. If both remain unrepaired together with probability 0.6, each severity and total expected damage are 0.6. If exactly one remains unrepaired, each with probability 0.5, each severity falls to 0.5 while total damage rises to 1. A joint coupling with nonincreasing total loss would justify a horizon comparison. A staging or cancel procedure changes the process and needs its own model.
+
+\par\noindent\textit{Credit.} Classical nonnegative-sum monotonicity and a counterexample in the Part VI severity framing. No correspondence to a numbered theorem of that paper is claimed.
+
+\begin{proposition}[Threshold decisions on blind sets]\label{threshold-blind-set-tradeoff}
+
+On a fixed common action law $\mu$, let $B_i$ be the complete set of bad actions approved by reviewer $i$, and $R_i$ the good actions it rejects. A $k$-of-$n$ threshold has escape mass $\mu\{x\text{ bad}:\#\{i:x\in B_i\}\ge k\}$ and false-reject mass $\mu\{x\text{ good}:\#\{i:x\notin R_i\}<k\}$. The former decreases weakly with $k$; the latter increases weakly.
+
+\end{proposition}
+
+\begin{proof}
+
+The first event shrinks and the second expands as the threshold rises. At $k=1$ the bad event is the union; at $k=n$ it is the intersection. Identical blind sets give the same bad event at every threshold. With $B_1=\varnothing$ and $B_2=B_3=\{b\}$, majority accepts $b$ while reviewer 1 alone rejects it.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Different blind sets need not beat the best single reviewer. Common origin does not prove identical sets. Guaranteed blind subsets give lower bounds rather than exact masses. The law is fixed; no independence assumption or automatic empirical improvement is claimed.
+
+\par\noindent\textit{Credit.} Classical threshold-set arithmetic in this framing. Parts I--III and VI provide the blind-spot and reviewer-comparison context.
+
+\begin{proposition}[Lost decision capacity under an explicit permission premise]\label{capacity-loss-premise}
+
+Suppose every permitted change requires available decision capacity or a still-valid alternative authorization path. If neither exists, no change is admitted. For $n$ holders with independent instantaneous unavailability $p$ and a $k$-holder requirement, inability to meet the requirement has probability $\Pr\{\mathrm{Bin}(n,1-p)<k\}$, nondecreasing in $k$.
+
+\end{proposition}
+
+\begin{proof}
+
+With neither disjunct, the stated necessary authorization condition is false. Admission then fails by Definition~\ref{abstract-authorization}. The number available is binomial; raising $k$ expands its lower-tail event.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} The authorization premise is not imposed by the abstract authorization of Definition~\ref{abstract-authorization}. An independently permitted automated path defeats the impossibility premise. The probability is instantaneous capacity, not eventual progress, and requires independence. A separate loss domain can help only against loss events it survives.
+
+\par\noindent\textit{Credit.} Classical conditional impossibility and binomial availability in this framing.
+
+\section{Operational state}
+
+\begin{proposition}[Out-of-range configuration is refused, not repaired]\label{configuration-refused-not-clamped}
+
+Let a configuration item have range $R$.
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item A proposed change that assigns a value outside $R\cup\{\bot\}$ to the item, keeps the carrier active, and changes neither the carrier's kind nor that kind's declaration, is not admitted.
+\item In every state of an admitted history, the configured value of every active configuration item lies in the range that its kind declares in that state, or is $\bot$.
+\item An item with no intended record and no default reads $\bot$, never an inferred value.
+\item Appending a well-typed observation of an active carrier's declared attribute preserves well-formedness even when the observed value lies outside $R$. While that observation is the current observed value, its value lies outside the range declared in the evaluated state, and the current intended value is known, the two differ, which is a mismatch in the sense of Proposition~\ref{intended-observed-unknown}.
+\end{enumerate}
+
+\end{proposition}
+
+\begin{proof}
+
+(1) The assigned value, recorded at an event stamp above all earlier stamps (Definition~\ref{system-description}), becomes the current intended value in the simultaneous result; disjoint write sets prevent a second assignment to the same pair in the bundle. The kind predicate, unchanged, reads that value and fails, so the result is not well-formed, and Definition~\ref{system-description} refuses the change. No Definition~\ref{system-description} operation alters another value to fit. (2) Every state of an admitted history is well-formed, including genesis. In each state the current intended value of an active item, if a record exists, satisfies that state's predicate, so it lies in that state's range or is $\bot$. Otherwise the configured value is the default, which the kind predicate of that well-formed state places in its range (Definition~\ref{operational-state}), or $\bot$. (3) This is the Definition~\ref{operational-state} clause. (4) An observation that meets Definition~\ref{system-description}'s record conditions adds an observed record and changes no intended value. Kind predicates read intended values, so the predicate still holds, and Definition~\ref{system-description} states that observed mismatches do not invalidate a state. The mismatch claim compares the current observed value, which lies outside the range declared in the evaluated state, with a known current intended value, which by (2) lies in that range.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} A range check is only as strong as the kind predicate language. A bundle that also widens the declaration is a different change and is judged as one; (2) then holds for the widened range. An observation that is ill-typed, or names an inactive carrier or an undeclared attribute, fails Definition~\ref{system-description}'s record conditions whatever its range. A newer matching observation ends the mismatch. So can a change that widens the range and assigns the observed value, while the observation stays current. A retained older record does not create a current mismatch. Refusal is a structural answer, not an error-handling policy; a system may still need to record the refusal. A range that excludes the observed value creates drift, not a repair.
+
+\par\noindent\textit{Credit.} A direct consequence of Definition~\ref{system-description} and Definition~\ref{operational-state}. Typed configuration with ranges is common practice; the claim is only its reading in this model.
+
+\begin{proposition}[What a monitor can refute]\label{monitor-refutation-limits}
+
+Call a monitor sound for a property $P$ of timed record sequences when a \texttt{not-ok} verdict at $\nu$ implies that every continuation of $\sigma_\nu$ with stamps above $\nu$ violates $P$.
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item For $P$ = ``every anchor record is followed by a discharge record with a later stamp'', a sound monitor never returns \texttt{not-ok}.
+\item For $P_D$ = ``every anchor record with stamp $t$ is followed by a discharge record with a stamp in $(t,t+D]$'', the Definition~\ref{operational-state} deadline monitor is sound.
+\item For a monitor whose predicate never holds and whose input has maximum age $a$, whether it returns \texttt{ok} is not determined by the journal reduct of Definition~\ref{interpreted-distinction}.
+\end{enumerate}
+
+\end{proposition}
+
+\begin{proof}
+
+(1) Every finite $\sigma_\nu$ has a continuation that adds one discharge record after $\nu$ and nothing else; it lies in $P$. A \texttt{not-ok} verdict would therefore contradict soundness. (2) Suppose the predicate holds at $\nu$: an anchor has stamp $t$, $\nu-t>D$, and no discharge has a stamp in $(t,\nu]$. Then $(t,t+D]\subseteq(t,\nu]$ holds no discharge record, and every later record has a stamp above $\nu>t+D$. Every continuation violates $P_D$. (3) Take a well-formed genesis and two histories, each with one observation event of the input's attribute and the same value: at stamp $\nu$ in one and at the rational stamp $\nu-a-1$ in the other, with no other record of that input and everything else equal. The journal reduct keeps only the final state and erases record stamps, so the two reducts agree. At $\nu$ the first record is fresh for every $a\ge0$ and the second is stale, so the verdicts are \texttt{ok} and \texttt{unknown}.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Soundness of refutation is not completeness. A deadline monitor reports a missing discharge only while it is late. A later discharge removes that anchor's contribution to the predicate; the verdict becomes \texttt{ok} only if no other anchor still violates the deadline and every declared input is present and fresh. Recorded episodes keep the violation. Stamps must order real time for the deadline to mean elapsed time. A property with no finite bad prefix needs a deadline or another strengthening before any monitor can refute it.
+
+\par\noindent\textit{Credit.} Classical safety and liveness reasoning in this framing (Alpern and Schneider, \emph{Defining Liveness}, Information Processing Letters 21(4), 1985; Bauer, Leucker and Schallhart 2011).
+
+\begin{proposition}[Health is a monotone fold that never reports better than its inputs]\label{health-monotone-fold}
+
+In a well-formed state, order verdicts \texttt{not-ok} < \texttt{unknown} < \texttt{ok}.
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item The health of a system is at most every verdict of its attached monitors and at most the health of each child system.
+\item The health of a system is at most the health of every system in its subtree.
+\item The health of a system is \texttt{ok} exactly when every system in its subtree has at least one input and every monitor attached in its subtree returns \texttt{ok}.
+\item With the other order, \texttt{unknown} < \texttt{not-ok}, a single fold also returns \texttt{ok} only when every input is \texttt{ok}. For a system $s$, form the collection of the verdicts of all monitors attached in its subtree, with one \texttt{unknown} added for each system in its subtree that has no input. The two orders give $s$ different health exactly when this collection contains both \texttt{not-ok} and \texttt{unknown}. For example, the pair (\texttt{not-ok}, \texttt{unknown}) folds to \texttt{not-ok} in the first order and to \texttt{unknown} in the second.
+\item Raising any input verdict never lowers the health of the system, nor of any system whose subtree contains it.
+\end{enumerate}
+
+\end{proposition}
+
+\begin{proof}
+
+On a chain the strong Kleene conjunction of a nonempty collection is its minimum. (1) A minimum is at most each argument. (2) Let $t\ne s$ be a system in the subtree of $s$. The marked strict ancestors of $t$ appear in order along its container chain, and $s$ is one of them. Stepping from each system to its nearest marked strict ancestor therefore reaches $s$, and each step goes from a child system to its parent system. Apply (1) at each step. (3) By induction on height: a minimum is \texttt{ok} exactly when all arguments are \texttt{ok}, and a system with no input folds to \texttt{unknown}. (4) A minimum on either chain is \texttt{ok} only when all arguments are \texttt{ok}. By Proposition~\ref{containment-forest} every system in the subtree of $s$ other than $s$ lies in the subtree of exactly one child system of $s$. Induction on height then shows that, under either order, the health of $s$ is the minimum of the collection described in (4): a minimum is associative, and a system with no input contributes \texttt{unknown}. The two minima of one collection differ exactly when it contains both \texttt{not-ok} and \texttt{unknown}; otherwise both are \texttt{not-ok}, both \texttt{unknown}, or both \texttt{ok}. (5) A minimum of a nonempty collection is monotone in each argument, and the empty collection gives \texttt{unknown} whatever the other systems hold; induction on height carries the raise up to each ancestor system.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} The fold loses which input caused a verdict; the causes must be carried separately. Health \texttt{ok} means that no attached monitor refutes and all inputs are fresh. It does not prove correct operation. A failure mode with no monitor stays invisible. Which of the two orders to use is a choice of which alert to raise; neither ever reports \texttt{ok} wrongly relative to its inputs.
+
+\par\noindent\textit{Credit.} Classical lattice reasoning; the fold is the strong Kleene conjunction (Kleene 1952).
+
+\begin{proposition}[Recovery is accepted by the monitor, and backup by a restore]\label{recovery-accepted-by-monitor}
+
+Three facts hold.
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item Under Definition~\ref{operational-state}'s closing rule, every closed episode ends at an evaluation whose verdict is \texttt{ok}. A rule that closes an episode when a response completes lacks this property.
+\item Let replay be a function from a snapshot and a journal prefix to a state, and let the digest be injective on states. Suppose a recorded digest at journal position $k$ is the digest of the live state at $k$. If restoring a snapshot and replaying the journal to position $k$ gives a state with that digest, the restored state equals the live state at $k$.
+\item A monitor whose input is the record of restore checks never returns \texttt{ok} when no check has been recorded: it returns \texttt{not-ok} if its predicate holds and \texttt{unknown} otherwise.
+\end{enumerate}
+
+\end{proposition}
+
+\begin{proof}
+
+(1) The closing rule closes only at an \texttt{ok} verdict. For the second claim: a restart completes while an input stays stale; the monitor returns \texttt{unknown}, so a completion rule closes an episode whose monitor is not \texttt{ok}. (2) Equal digests and injectivity give equal states. (3) Definition~\ref{operational-state} evaluates the predicate first and returns \texttt{not-ok} if it holds. Otherwise the input has no observed record, so Definition~\ref{operational-state} returns \texttt{unknown}. In neither case is the verdict \texttt{ok}.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Injectivity is an idealization. A cryptographic digest gives only computational assurance. Equality at $k$ says nothing about records after $k$ or about effects outside the description, which Definition~\ref{system-description} admits only through observations. Determinism of replay is a premise. An \texttt{ok} verdict at closing does not prove that the cause was removed.
+
+\par\noindent\textit{Credit.} Elementary function reasoning. Restore testing as the acceptance of backup is site-reliability practice (Beyer et al., \emph{Site Reliability Engineering}, O'Reilly, 2016).
+
+\section{Interfaces, agreement and compatibility}
+
+\begin{proposition}[Refinement restricts interface-preserving pairs]\label{refinement-narrows-free-pairs}
+
+Call a pair $(x,x')$ free under a specified face $\varphi$ when $\varphi(x)=\varphi(x')$. Say $\varphi'$ refines $\varphi$ when equal $\varphi'$ values imply equal $\varphi$ values, and refines it strictly when, in addition, some pair with equal $\varphi$ values has unequal $\varphi'$ values. If $\varphi'$ refines $\varphi$, its free pairs are a subset of those of $\varphi$. Strict refinement makes the inclusion strict. A duplicate or derived field changes no free pairs. A property that is not constant on a face fibre is not determined by that face.
+
+\end{proposition}
+
+\begin{proof}
+
+By definition, a pair free under $\varphi'$ is free under $\varphi$, and strict refinement separates some pair free under $\varphi$. A derived field cannot separate a pair whose determining fields agree. Two states with equal face and unequal property values prove the final assertion.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Free pairs are all pairs in $X\times X$, not necessarily executable transitions. On a restricted transition relation strict refinement may remove no allowed transition. This compares specified faces only.
+
+\par\noindent\textit{Credit.} Classical relation inclusion in an information-hiding framing.
+
+\begin{proposition}[Disagreement bounds fault-mass difference]\label{disagreement-bounds-fault-gap}
+
+Let mechanism $f$ and reference $g$ be defined on the same full domain with the same input law and the same correctness predicate on input-output pairs. If $\Pr\{f(X)\ne g(X)\}\le\delta$, their fault probabilities differ by at most $\delta$.
+
+\end{proposition}
+
+\begin{proof}
+
+Where outputs agree, the correctness indicators agree. The absolute difference of their expectations is at most the probability that those indicators differ, which is at most the disagreement probability.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Past agreements establish this premise only on the covered scope and law. The bound does not identify a correct reference or establish an unobserved population law.
+
+\par\noindent\textit{Credit.} This restates Part IV's proposition ``Exact replay transfers the fault mass of the reference'', without its scope conditioning.
+
+\begin{example}[Forward readability need not be transitive]\label{compatibility-not-transitive}
+
+Let $W_i$ be the documents revision $i$ produces and $A_i$ those its reader accepts. Define forward readability from $i$ to $j$ by $W_j\subseteq A_i$. This relation need not be transitive.
+
+\end{example}
+
+\begin{proof}
+
+Set $A_1=\{\{a\},\{a,b\}\}$, $W_2=\{\{a,b\}\}$, $A_2=\{\{a,b\},\{b\}\}$ and $W_3=\{\{b\}\}$. Then $W_2\subseteq A_1$ and $W_3\subseteq A_2$, but $W_3\not\subseteq A_1$. In contrast, inclusion among produced languages is transitive.
+
+\end{proof}
+
+\par\noindent\textit{Limits.} Syntactic acceptance does not establish preservation of meaning. Reading old documents and continuing to consume new output are distinct requirements. Keeping an old reader alone does not make it accept new output; adapters or migration require their own justification.
+
+\par\noindent\textit{Credit.} Classical relation counterexample in a versioned-configuration framing.
+
+\section{Modeling heuristic}
+
+\begin{remark}[Place boundaries at relevant differences]\label{boundary-at-real-differences}
+
+Consider a system boundary where responsibility, permitted interaction or change cadence differs. State the purpose of the boundary. Use Proposition~\ref{span-depth-bound} to check whether a span argument actually requires another level.
+
+\end{remark}
+
+This is a heuristic; no proof is claimed.
+
+\par\noindent\textit{Limits.} Reconsider a boundary when it obstructs necessary work or fails to separate conflicting responsibilities. Neither a tree diagram nor a capacity bound proves organizational effectiveness.
+
+\par\noindent\textit{Credit.} A modeling definition of a suggested practice, drawing on information hiding and recursive organization. It is not a new theorem.
+
+\section{Related work}
+
+Parnas, \emph{On the Criteria To Be Used in Decomposing Systems into Modules} (1972), motivates information hiding and stable interfaces. Proposition~\ref{encapsulation} and Proposition~\ref{refinement-narrows-free-pairs} use elementary function and relation facts in that tradition. They do not claim a new theory of modularity. See Parnas~\cite{parnas72}.
+
+Saltzer and Schroeder, \emph{The Protection of Information in Computer Systems} (1975), describes complete mediation and least privilege. Definition~\ref{abstract-authorization} abstracts permission; Proposition~\ref{joint-predicate-admission} and Proposition~\ref{nested-permission-confinement} state extra premises needed for separation and confinement. See Basic Principles of Information Protection~\cite{saltzer75}. Lampson, \emph{Protection} (1971), introduced the access matrix that Definition~\ref{abstract-authorization} can instantiate. See Lampson~\cite{lampson71}.
+
+RFC 8342, \emph{Network Management Datastore Architecture} (2018), distinguishes intended configuration from operational state. Definition~\ref{system-description} and Proposition~\ref{intended-observed-unknown} use a simpler two-source record model. It is not a claim to implement the RFC's datastore architecture. See RFC 8342~\cite{rfc8342}.
+
+Abadi and Lamport, \emph{Composing Specifications}, ACM TOPLAS 15(1), 73--132 (1993), treats assumptions, guarantees and composition. Proposition~\ref{assume-guarantee-substitution} gives only an elementary substitution lemma. No correspondence to a numbered theorem of that paper is claimed; temporal realizability requires additional care. See Composing Specifications~\cite{abadi93}. Liskov and Wing, \emph{A Behavioral Notion of Subtyping}, ACM TOPLAS 16(6) (1994), state the weaker-precondition, stronger-postcondition rule that Proposition~\ref{assume-guarantee-substitution}'s substitution also uses. See Liskov and Wing~\cite{liskov94}.
+
+Beer, \emph{The Viable System Model: its provenance, development, methodology and pathology}, Journal of the Operational Research Society 35(1), 7--25 (1984), is a predecessor for recursive organization and control. This paper neither derives VSM nor proves viability. No detailed correspondence to individual VSM channels is established or used. See Beer's account~\cite{beer84}.
+
+Alpern and Schneider, \emph{Defining Liveness}, Information Processing Letters 21(4), 181--185 (1985), separates safety from liveness. See Defining Liveness~\cite{alpern85}. Bauer, Leucker and Schallhart, \emph{Runtime Verification for LTL and TLTL}, ACM TOSEM 20(4) (2011), gives three-valued monitor verdicts on finite traces. Definition~\ref{operational-state} and Proposition~\ref{monitor-refutation-limits} use these ideas with a different verdict mapping: \texttt{unknown} is reserved for missing or stale inputs. See the TOSEM paper~\cite{bauer11}.
+
+Kleene, \emph{Introduction to Metamathematics} (Van Nostrand and North-Holland, 1952), defines the strong three-valued connectives. See the catalog record~\cite{kleene52}. Proposition~\ref{health-monotone-fold} uses the strong conjunction as a minimum on a chain.
+
+Beyer, Jones, Petoff and Murphy (eds.), \emph{Site Reliability Engineering} (O'Reilly, 2016), treats monitoring, alerting and restore testing in practice. Proposition~\ref{recovery-accepted-by-monitor} states the elementary facts behind accepting recovery by a monitor and backup by a restore. See the SRE book~\cite{beyer16}.
+
+The earlier parts of the series supply risk and mechanization context. The following titles and identifiers use their publication record. Proposition~\ref{disagreement-bounds-fault-gap} restates a Part IV proposition. No other exact theorem-level correspondence to those papers is established here. The results above give their own arguments under their own premises.
+
+\begin{description}[leftmargin=0pt,labelindent=0pt,labelwidth=0pt,labelsep=0pt,style=nextline,itemsep=4pt]
+\item[{I}] \textit{Work.} A Fault-Tolerance Threshold for Gated Agentic Computation~\cite{p1} \textit{Relevance.} Verification floors and shared blind spots.
+\item[{II}] \textit{Work.} Generated Gates Inherit Their Generator's Blind Spots~\cite{p2} \textit{Relevance.} Model-specific shared blind spots; no general equality or inheritance claim is used here.
+\item[{III}] \textit{Work.} Escape, Cost, and Correlation at the Verification Floor of Gated Agentic Computation~\cite{p3} \textit{Relevance.} Escape and assurance framing.
+\item[{IV}] \textit{Work.} Progressive Semantic Mechanization~\cite{p4} \textit{Relevance.} Mechanization and reference agreement.
+\item[{V}] \textit{Work.} Beyond Constant Fault Rates~\cite{p5} \textit{Relevance.} Cautions about fault-process assumptions.
+\item[{VI}] \textit{Work.} Risk-Gated Mechanization~\cite{p6} \textit{Relevance.} Robust admissibility, severity and reviewer comparisons.
+\item[{VII}] \textit{Work.} Allocation and Coordination under Scarce Resources~\cite{p7} \textit{Relevance.} Resource constraints around admissible options.
+\end{description}
+
+The witness-pair technique of Theorem~\ref{core-irredundancy} is Padoa's method, from Padoa, \emph{Essai d'une théorie algébrique des nombres entiers, précédé d'une introduction logique à une théorie déductive quelconque}, Bibliothèque du Congrès International de Philosophie, vol. 3, 309--365 (1901). See the congress volume~\cite{padoa01}. Reducts and indispensable attributes are central to Pawlak, \emph{Rough Sets}, International Journal of Computer and Information Sciences 11(5), 341--356 (1982): an attribute is indispensable when removing it changes the indiscernibility partition. See Rough Sets~\cite{pawlak82}. Construct redundancy and construct deficit in modeling grammars are studied by Wand and Weber, \emph{On the Ontological Expressiveness of Information Systems Analysis and Design Grammars}, Information Systems Journal 3(4), 217--237 (1993). See Wand and Weber~\cite{wand93}. The reducts of Definition~\ref{interpreted-distinction} differ from both: they erase interpreted components of a history, not attributes of a table or constructs of a grammar, and irredundancy is relative to an explicit list of questions.
+
+Theorem~\ref{core-irredundancy} and Theorem~\ref{core-sufficiency} add a structural requirement-to-semantics result. Proposition~\ref{scoped-ceiling} and Proposition~\ref{configuration-refused-not-clamped}--Proposition~\ref{recovery-accepted-by-monitor} are elementary; their contribution is their statement in this model. The surrounding risk, modularity, composition and capacity arguments are credited as classical or as earlier work of the series in this framing. The finite examples do not validate any deployed system.
+
+\section{Limitations}
+
+Structural well-formedness does not establish security, legitimate governance or organizational viability.
+Authorization is a supplied relation and need not be decidable.
+Interface enforcement and behavioral conformance require additional assumptions.
+Capacity and risk comparisons hold only under their stated premises.
+Monitors read only recorded observations; a health verdict of \texttt{ok} does not prove correct operation.
+
+The requirement list can be extended explicitly. Continuous-time dynamics, distributions as values, distributed admission and empirical loss estimation require further models. Behavioral conformance to declared contracts remains outside this structural theory.
+
+\section{Reproducibility}
+
+The script \texttt{simulate\_system\_organization.py} reproduces the finite claims and
+counterexamples with exact integer and rational arithmetic and the Python standard library.
+From the directory containing the script, run
+\begin{quote}\small
+\texttt{python3 simulate\_system\_organization.py}
+\end{quote}
+It prints PASS or FAIL for each of 38 positive checks and 47 negative controls, labelled by the
+numbered paper items they support, followed by a total. It exits with status 0 only if all 85 pass.
+The checks examine structural folds and operations, admission, all requirement answers and the seven
+irredundancy witnesses. They cover cyclic and ill-typed candidates, record-order and authorization
+encoding invariance, identity and lineage, and declaration changes.
+Further checks examine containment and use, fixed faces, joint predicates, substitution, permission
+inclusion, relay removal, span and depth, additive loss and overlapping damage, threshold decisions,
+availability, disagreement and forward readability, scoped ceilings, configuration ranges, monitor
+verdicts and deadlines, health folds, episode closing and restore checks. Random forests and grant
+assignments use fixed seeds;
+the remaining cases are fixed constructions or finite enumerations.
+The negative controls assert false unrestricted claims about these distinctions and premises,
+including order independence, confinement from containment, overlapping severity, unconditional
+replacement, transitive forward readability, nested ceilings and a refutable liveness property. Each must be rejected. To assert one false claim, run
+\begin{quote}\small
+\texttt{python3 simulate\_system\_organization.py}\\
+\hspace*{1em}\texttt{-{}-negative-control forward-readability-transitive}
+\end{quote}
+The two displayed lines form one command. It prints \texttt{REJECTED false} followed by the control
+name and \texttt{claim}, and exits with status 1. The \texttt{-{}-help} option lists all control names.
+These finite checks do not replace proofs, establish empirical validity or decide arbitrary authorization relations.
+
+\begin{center}\small
+\begin{tabular}{p{0.66\textwidth}r}
+\toprule Quantity & Value\\\midrule
+Proposition~\ref{repair-lowers-severity}: severity per occurrence, joint / exactly one unrepaired & 0.6 / 0.5\\
+Proposition~\ref{repair-lowers-severity}: total expected damage in those cases & 0.6 / 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Code and data availability}
+
+The standard-library Python script \texttt{simulate\_system\_organization.py} reproduces the
+finite checks described above. It is at \url{https://github.com/ivmat/gated-computation-sim}.
+This paper is archived on Zenodo, DOI~\href{https://doi.org/10.5281/zenodo.24945727}{10.5281/zenodo.24945727}.
+
+\begin{thebibliography}{99}
+
+\bibitem{p1} I. Matija\v{s}evi\'c. A Fault-Tolerance Threshold for Gated Agentic Computation: Reliable Long-Horizon Work from Unreliable Executors. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.20820968}.
+
+\bibitem{p2} I. Matija\v{s}evi\'c. Generated Gates Inherit Their Generator's Blind Spots: A Diversity Floor for Self-Generated Verification. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.20837102}.
+
+\bibitem{p3} I. Matija\v{s}evi\'c. Escape, Cost, and Correlation at the Verification Floor of Gated Agentic Computation. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.21456783}.
+
+\bibitem{p4} I. Matija\v{s}evi\'c. Progressive Semantic Mechanization: Compiling Intellectual Work into Deterministic Programs with Typed Semantic Holes. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.23119225}.
+
+\bibitem{p5} I. Matija\v{s}evi\'c. Beyond Constant Fault Rates: Reliability Bounds for Gated Computation and Semantic Mechanization. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.23293740}.
+
+\bibitem{p6} I. Matija\v{s}evi\'c. Risk-Gated Mechanization: Severity, Verifiability, and Decisions Invariant to the Executor's Error Law. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.23324667}.
+
+\bibitem{p7} I. Matija\v{s}evi\'c. Allocation and Coordination under Scarce Resources: Admissible Routing, Prices, Review Sets, and Containment for Gated Work. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.23449199}.
+
+\bibitem{acc} I. Matija\v{s}evi\'c. Acceptance as a Protocol for Delegated Work: Claims, Failure Witnesses and Refusal. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.23482715}.
+
+\bibitem{p9} I. Matija\v{s}evi\'c. Acceptance as Admission: Evidence, Authority and Verdicts in Gated Computation. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.24945734}.
+
+\bibitem{parnas72} D. L. Parnas. On the Criteria To Be Used in Decomposing Systems into Modules. \emph{Communications of the ACM} 15(12):1053--1058, 1972. \url{https://doi.org/10.1145/361598.361623}.
+
+\bibitem{saltzer75} J. H. Saltzer and M. D. Schroeder. The Protection of Information in Computer Systems. \emph{Proceedings of the IEEE} 63(9):1278--1308, 1975. DOI~10.1109/PROC.1975.9939. Linked excerpt: Basic Principles of Information Protection. \url{https://web.mit.edu/Saltzer/www/publications/protection/Basic.html}.
+
+\bibitem{lampson71} B. W. Lampson. Protection. In \emph{Proceedings of the Fifth Princeton Symposium on Information Sciences and Systems}, 1971; reprinted in \emph{ACM SIGOPS Operating Systems Review} 8(1):18--24, 1974. \url{https://doi.org/10.1145/775265.775268}.
+
+\bibitem{rfc8342} M. Bjorklund, J. Schoenwaelder, P. Shafer, K. Watsen, and R. Wilton. Network Management Datastore Architecture (NMDA). IETF, RFC 8342, March 2018. DOI~10.17487/RFC8342. \url{https://www.rfc-editor.org/rfc/rfc8342}.
+
+\bibitem{abadi93} M. Abadi and L. Lamport. Composing Specifications. \emph{ACM Transactions on Programming Languages and Systems} 15(1):73--132, 1993. \url{https://doi.org/10.1145/151646.151649}.
+
+\bibitem{liskov94} B. H. Liskov and J. M. Wing. A Behavioral Notion of Subtyping. \emph{ACM Transactions on Programming Languages and Systems} 16(6):1811--1841, 1994. \url{https://doi.org/10.1145/197320.197383}.
+
+\bibitem{beer84} S. Beer. The Viable System Model: its provenance, development, methodology and pathology. \emph{Journal of the Operational Research Society} 35(1):7--25, 1984. DOI~10.1057/jors.1984.2. Cwarel Isaf Institute electronic reprint, 2002. \url{https://www.kybernetik.ch/dwn/Viable_System_Model.pdf}.
+
+\bibitem{alpern85} B. Alpern and F. B. Schneider. Defining Liveness. \emph{Information Processing Letters} 21(4):181--185, 1985. DOI~10.1016/0020-0190(85)90056-0. \url{https://www.cs.cornell.edu/fbs/publications/DefLiveness.pdf}.
+
+\bibitem{bauer11} A. Bauer, M. Leucker, and C. Schallhart. Runtime Verification for LTL and TLTL. \emph{ACM Transactions on Software Engineering and Methodology} 20(4), Article 14, 2011. \url{https://doi.org/10.1145/2000799.2000800}.
+
+\bibitem{kleene52} S. C. Kleene. Introduction to Metamathematics. Van Nostrand and North-Holland, 1952. Catalog record. \url{https://openlibrary.org/works/OL5959470W}.
+
+\bibitem{beyer16} B. Beyer, C. Jones, J. Petoff, and N. R. Murphy (eds.). Site Reliability Engineering: How Google Runs Production Systems. O'Reilly, 2016. \url{https://sre.google/sre-book/table-of-contents/}.
+
+\bibitem{padoa01} A. Padoa. Essai d'une th\'eorie alg\'ebrique des nombres entiers, pr\'ec\'ed\'e d'une introduction logique \`a une th\'eorie d\'eductive quelconque. In \emph{Biblioth\`eque du Congr\`es International de Philosophie}, vol.~3, pp.~309--365. Armand Colin, Paris, 1901. \url{https://archive.org/details/bibliothqueducon03inte}.
+
+\bibitem{pawlak82} Z. Pawlak. Rough Sets. \emph{International Journal of Computer and Information Sciences} 11(5):341--356, 1982. \url{https://doi.org/10.1007/BF01001956}.
+
+\bibitem{wand93} Y. Wand and R. Weber. On the Ontological Expressiveness of Information Systems Analysis and Design Grammars. \emph{Information Systems Journal} 3(4):217--237, 1993. \url{https://doi.org/10.1111/j.1365-2575.1993.tb00127.x}.
+
+\end{thebibliography}
+
+\end{document}

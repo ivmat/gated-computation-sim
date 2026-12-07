@@ -1,7 +1,7 @@
 # Gated Agentic Computation — verification-floor papers
 
-Seven linked preprints on the reliability limits of gated computation, with
-simulations and finite-model checks.
+Eight linked preprints on gated computation (its reliability limits, mechanization
+and organization), with simulations and finite-model checks.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20820968.svg)](https://doi.org/10.5281/zenodo.20820968)
@@ -11,7 +11,7 @@ agents. Simulations check finite instances and numerical results; they do not
 replace proofs. Paper 2's floor equality depends on an achievability assumption;
 rely on its lower-bound direction. Paper 4's parameters are chosen, not measured.
 
-## The seven papers
+## The eight papers
 
 | Paper | Question | Read | Reproduce |
 |---|---|---|---|
@@ -22,6 +22,7 @@ rely on its lower-bound direction. Paper 4's parameters are chosen, not measured
 | 5. Beyond Constant Fault Rates | Which conclusions survive changing fault processes? | [PDF](paper_fault_process.pdf) · [source](paper_fault_process.tex) | `python simulate_fault_process.py` |
 | 6. Risk-Gated Mechanization | How do severity and evidence constrain a decision? | [PDF](paper_risk_mechanization.pdf) · [source](paper_risk_mechanization.tex) | `python simulate_risk_mechanization.py` |
 | 7. Allocation and Coordination under Scarce Resources | How should admissible work share limited resources? | [PDF](paper_allocation.pdf) · [source](paper_allocation.tex) | `python simulate_allocation.py` |
+| 8. A Structural Theory of System Organization | Which distinctions does a structural description of an organized system need? | [PDF](paper_system_organization.pdf) · [source](paper_system_organization.tex) | `python simulate_system_organization.py` |
 
 Read [paper summaries, assumptions and connections](docs/paper-series.md) for the
 full series overview and each paper's DOI.
@@ -36,7 +37,7 @@ python simulate.py
 ```
 
 This reproduces paper 1 and writes `gated_computation_validation_FULL.png` and
-`gate_cost_overhead.png`. The table above lists the other entry points. Papers 5–7
+`gate_cost_overhead.png`. The table above lists the other entry points. Papers 5–8
 use only the Python standard library. Paper 5 also reads
 [`fault_process_assessment.json`](fault_process_assessment.json) and the paper sources.
 
@@ -65,8 +66,9 @@ and [method](docs/paper-one.md#how-it-works).
 ## Citation
 
 Use the DOI for the paper you use. [Citation entries](docs/citations.md) contains
-all seven BibTeX records. [`CITATION.cff`](CITATION.cff) describes paper 1.
+all eight BibTeX records. [`CITATION.cff`](CITATION.cff) describes paper 1.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). © 2026 Ivo Matijašević.
+Code: MIT — see [LICENSE](LICENSE). Papers (.tex/.pdf): CC BY 4.0, as stated in each paper.
+© 2026 Ivo Matijašević.

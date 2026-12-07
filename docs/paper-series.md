@@ -1,4 +1,4 @@
-# The seven papers
+# The eight papers
 
 [Repository index](../README.md) · [Citation entries](citations.md)
 
@@ -98,6 +98,18 @@ bound severity: parallel escape routes add, and serial stages multiply only thro
 conditional ceilings. Many results are classical; the paper states when they apply to gated
 work. These are mathematical models, not measurements.
 
+**8 — A Structural Theory of System Organization** *(Requirements, Authority and Change in Gated Computation)* · **published**, DOI [10.5281/zenodo.24945727](https://doi.org/10.5281/zenodo.24945727) ·
+[`paper_system_organization.pdf`](../paper_system_organization.pdf) · [`paper_system_organization.tex`](../paper_system_organization.tex) · reproduce with
+[`simulate_system_organization.py`](../simulate_system_organization.py). The earlier papers judge one step, gate or allocation at a time. This paper
+asks which distinctions a structural description of the organized system around that work
+needs: identity, containment, use, kinds, intended and observed values, history and authority.
+Each of these seven distinctions is irredundant for at least one of ten stated questions, and
+the full description determines every answer; computability holds when the supplied
+authorization relation, predicates and value operations are effective. Further results give
+conditions for interface stability, substitution, confinement, capacity and risk comparisons.
+Authorization is an abstract relation, so an operating system, a firm or a software service can
+instantiate the model. These are mathematical models, not measurements.
+
 **How they fit.** (1) derives, under its model, a floor set by the verification stack's shared blind
 spot; (2) argues that, under the paper's model, it cannot be lowered from inside a single model family,
 and what lowers it (imported diversity, reality-grounding); (3) works out what the floor costs, how it
@@ -106,13 +118,14 @@ executor for deterministic mechanisms, and what evidence that closure needs at t
 (5) separates the fault-process assumptions behind (1)–(4) and shows which results survive
 without them; (6) adds severity to the mechanization decision of (4) and states when
 mechanization is mandatory or forbidden; (7) shares scarce resources (attention, review,
-compute, time) among the options that (1)–(6) admit.
+compute, time) among the options that (1)–(6) admit; (8) describes the organized system in which such work runs — its parts, use, state, history and
+authority.
 
 **Scope of the claims.** These are unreviewed preprints. Their results are statements about the stated
 models, reproduced here by the included simulations and checks; none has been validated on a deployed agent
 system. Paper 2's headline equality (floor = blind-set mass) relies on an achievability assumption that
 deserves independent review; its lower-bound direction — the floor is *at least* the blind-set mass —
-is the claim to rely on. Paper 4 estimates none of its modeled quantities from data. Papers 5–7 are likewise
+is the claim to rely on. Paper 4 estimates none of its modeled quantities from data. Papers 5–8 are likewise
 mathematical models, not measurements; their scripts check finite instances and
 counterexamples and do not replace the proofs.
 
