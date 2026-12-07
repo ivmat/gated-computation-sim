@@ -1,4 +1,4 @@
-# The eight papers
+# The nine papers
 
 [Repository index](../README.md) · [Citation entries](citations.md)
 
@@ -110,6 +110,20 @@ conditions for interface stability, substitution, confinement, capacity and risk
 Authorization is an abstract relation, so an operating system, a firm or a software service can
 instantiate the model. These are mathematical models, not measurements.
 
+**9 — Acceptance as Admission** *(Evidence, Authority and Verdicts in Gated Computation)* · **published**, DOI [10.5281/zenodo.24945734](https://doi.org/10.5281/zenodo.24945734) ·
+[`paper_acceptance_admission.pdf`](../paper_acceptance_admission.pdf) · [`paper_acceptance_admission.tex`](../paper_acceptance_admission.tex) · reproduce with
+[`simulate_acceptance_admission.py`](../simulate_acceptance_admission.py). Builds on paper 8 and on
+[*Acceptance as a Protocol for Delegated Work*](https://doi.org/10.5281/zenodo.23482715). It asks how an
+evidence-based acceptance calculation can realize the authorization of paper 8. Decidable
+evidence predicates give an encoding, with structural validity kept as a separate guard.
+Preserving all resolved inputs preserves the verdict, while selective carriage of evidence can
+change it. A sufficient isolation contract characterizes harness influence through selected
+evidence originating in harness events. Event
+inclusion and finite subadditivity bound false acceptance without independence assumptions.
+Content binding separates historical correctness from current applicability, and replay
+verifies the calculation but not authenticity or truth. These are mathematical models, not
+measurements.
+
 **How they fit.** (1) derives, under its model, a floor set by the verification stack's shared blind
 spot; (2) argues that, under the paper's model, it cannot be lowered from inside a single model family,
 and what lowers it (imported diversity, reality-grounding); (3) works out what the floor costs, how it
@@ -119,13 +133,13 @@ executor for deterministic mechanisms, and what evidence that closure needs at t
 without them; (6) adds severity to the mechanization decision of (4) and states when
 mechanization is mandatory or forbidden; (7) shares scarce resources (attention, review,
 compute, time) among the options that (1)–(6) admit; (8) describes the organized system in which such work runs — its parts, use, state, history and
-authority.
+authority; (9) treats acceptance as admission, with what evidence-based verdicts guarantee.
 
 **Scope of the claims.** These are unreviewed preprints. Their results are statements about the stated
 models, reproduced here by the included simulations and checks; none has been validated on a deployed agent
 system. Paper 2's headline equality (floor = blind-set mass) relies on an achievability assumption that
 deserves independent review; its lower-bound direction — the floor is *at least* the blind-set mass —
-is the claim to rely on. Paper 4 estimates none of its modeled quantities from data. Papers 5–8 are likewise
+is the claim to rely on. Paper 4 estimates none of its modeled quantities from data. Papers 5–9 are likewise
 mathematical models, not measurements; their scripts check finite instances and
 counterexamples and do not replace the proofs.
 

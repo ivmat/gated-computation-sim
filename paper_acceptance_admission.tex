@@ -1,0 +1,509 @@
+\documentclass[11pt]{article}
+\emergencystretch=2em
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\conv}{\mathrm{conv}}
+\title{Acceptance as Admission:\\Evidence, Authority and Verdicts\\in Gated Computation}
+\author{Ivo Matija\v{s}evi\'c}
+\date{December 2026}
+\hypersetup{pdftitle={Acceptance as Admission: Evidence, Authority and Verdicts in Gated Computation},pdfauthor={Ivo Matija\v{s}evi\'c}}
+\newcommand{\paperdoi}{DOI \href{https://doi.org/10.5281/zenodo.24945734}{10.5281/zenodo.24945734}}
+\newcommand\blfootnote[1]{\begingroup\renewcommand\thefootnote{}\footnote{#1}\addtocounter{footnote}{-1}\endgroup}
+\begin{document}
+\maketitle
+\blfootnote{\textcopyright~2026 Ivo Matija\v{s}evi\'c.\ This work is licensed under a Creative Commons
+Attribution 4.0 International (CC BY 4.0) license, \url{https://creativecommons.org/licenses/by/4.0/}.\ Preprint, \paperdoi.}
+
+
+\begin{abstract}
+
+An earlier paper defines a public format and verdict fold for accepting delegated work. Part VIII of the gated-computation series defines admission through structural validity and authorization. This paper is Part IX. It also continues the line of work begun by that earlier paper. We ask how an evidence-based acceptance calculation can realize Part VIII's authorization. Decidable evidence predicates give an encoding, with structural validity retained as a separate guard. The result depends on evidence interpretation and selection. Preserving all resolved inputs preserves the verdict; selective carriage can change it. A sufficient isolation contract characterizes harness influence through selected evidence originating in harness events. Event inclusion and finite subadditivity bound false acceptance under explicit numerical premises on a fixed class of laws. Content binding separates historical correctness from current applicability. Replay verifies the full calculation, but alone establishes neither authenticity nor a subject property. The verdict fold factors through eligible materialized judgments. These are mathematical models, not measurements.
+
+\end{abstract}
+
+\section{Introduction}
+
+An organized system admits a change when the change is valid and its declared authority permits it. Evidence can inform that permission. This paper studies the resulting acceptance calculation, its dependence on evidence, and the guarantees that follow from explicit assumptions. An operating system, a firm, a software service, a package registry and a configuration system can instantiate the model.
+
+Acceptance establishes a decision under a stated policy. It establishes a subject property only with an additional justification connecting evidence to that property. The contribution is a specific formal combination: abstract structural admission, a public verdict fold, evidence selection, conditional harness neutrality, an event bound and content-relative currency. Evidence-based authorization itself has many predecessors.
+
+This paper is Part~IX of the gated-computation series and also continues the line of work begun by the acceptance paper~\cite{s1}. It builds on the structural model of Part~VIII~\cite{companion}. Part~VIII's description model supplies states and candidate transitions. Part~VIII's abstract authorization supplies permission. Part~VIII's irredundancy and sufficiency results concern their stated structural requirements and reducts. They do not prove an irredundancy result for the evidence model here.
+
+The acceptance format and its decision protocol are defined in Acceptance as a Protocol for Delegated Work: Claims, Failure Witnesses and Refusal~\cite{s1}, published 2026-10-19, cited below as the acceptance paper~\cite{s1}. Its Proposition 8 describes a proposed pure core, distinct from its 0.4.0 protocol. We use that proposition's fold. The acceptance format core specification~\cite{s2}, 0.4.0 line, supplies the claim/evidence distinction and content-binding context. Its B11 format-validation verdicts are different from the acceptance outcomes used here.
+
+Each result states its premises and limits locally. ``Proven'' means proved in this model. Finite counterexamples concern the model, not defects in a running system. Definitions, classical results in this framing and results new in this model receive separate credit.
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item A model of structural admission, evidence selection, verdict calculation, binding and uncertainty (Definitions~\ref{structural-admission}--\ref{assumptions-and-event-laws}).
+\item An encoding of decidable authorization with a separate structural guard, and conditions for invariance under library changes and evidence selection (Theorem~\ref{guarded-admission-equivalence}, Propositions~\ref{interpretation-preserving-invariance} and~\ref{evidence-selection-effects}).
+\item Sufficient isolation premises for harness neutrality and a description of its outcome image through the realizable harness-evidence family (Theorem~\ref{harness-influence-boundary}).
+\item An event bound for false acceptance without independence, under fixed inputs and justified witness bounds (Theorem~\ref{boolean-event-acceptance-bound}).
+\item The separation of historical correctness, currency and replay, and a factorization of the verdict fold (Propositions~\ref{historical-validity-and-currency}--\ref{materialized-judgment-factorization}).
+\end{enumerate}
+\paragraph{Notation.} Notation differs from the acceptance paper: $P$ is a policy, not a package; $F$ is the verdict fold, not a floor set; and rows include advisory requirements, to which we extend that paper's Proposition~8 classification. The sans-serif $\mathsf A_\Delta$ is Part~VIII's authorization relation; an italic $A$ is a selected evidence set.
+
+\section{Model}\label{sec:model}
+
+\begin{definition}[Structural admission and authority]\label{structural-admission}
+
+A structural state describes entities, containment, dependencies, declared kinds, intended and observed values, roles, obligations and lineage; histories are sequences of such states. A system is a marked entity with a control role and a declared interface. A role alone grants no permission. For party $p$ and complete change request $r$, let $G(\Delta,r)$ mean that the structural preconditions hold, the writes are disjoint and the simultaneous result is well-formed. Let $\mathsf A_\Delta(p,r)$ be the supplied authorization relation. Admission means
+\[
+\mathsf{Admit}(\Delta,p,r)\iff G(\Delta,r)\land\mathsf A_\Delta(p,r).
+\]
+An evidence-based authorization instance supplies a finite evidence input and a policy whose accepted outcome is equivalent to $\mathsf A_\Delta(p,r)$. This equivalence is a premise to establish for that instance.
+
+\end{definition}
+
+\begin{proof}
+
+This restates the structural and authorization conjuncts of abstract authorization in the companion paper~\cite{companion}. It defines what an evidence-based instance must realize.
+\end{proof}
+
+\par\noindent\textit{Limits.} The companion paper~\cite{companion} permits authorization relations without decision procedures. Finiteness of the structural state does not make such a relation computable. Atomic structural admission does not establish distributed execution or exactly-once external effects.
+
+\par\noindent\textit{Credit.} Definition from the description model and abstract authorization in the companion paper~\cite{companion}.
+
+\begin{definition}[Subjects and requirements]\label{subjects-and-requirements}
+
+A subject $s$ is the particular change or artifact being judged. A finite requirement list $L$ identifies each requirement, its statement and whether it is mandatory. Write $M\subseteq L$ for the mandatory requirements. Applicability has already been decided in $L$. The party entitled to set the list and policy is determined by Definition~\ref{structural-admission} authorization. Each requirement $i$ has a truth predicate $\varphi_i(s,w)$ in a world $w$. A statement describes that predicate; a recorded statement alone does not evaluate it.
+
+An acceptance instance asks which requirements apply, which evidence is considered, how policy evaluates it, who may act on the result, what assumptions justify it, and to which content the result applies. In a package registry, a subject may be a particular package version and a requirement may state that its declared license matches its contents.
+
+\end{definition}
+
+\begin{proof}
+
+These clauses define the questions and their domain.
+\end{proof}
+
+\par\noindent\textit{Limits.} An empty mandatory set makes the universal acceptance condition vacuous. That result establishes no subject property. Whether the chosen statements capture an institution's purpose requires a separate substantive judgment.
+
+\par\noindent\textit{Credit.} Definition abstracted from the acceptance paper's~\cite{s1} specification and decision model and the requirement answers in the companion paper~\cite{companion}.
+
+\begin{definition}[Evidence and claims]\label{evidence-and-claims}
+
+Evidence consists of finite, distinguishable items. An item can report an observation, an approval, a proof-check result or a judgment. Its meaning includes what subject and requirement it concerns. A claim is a party's assertion about a requirement, accompanied by evidence or an explicit gap. A claim can itself be evidence if the receiving policy admits assertions of that kind. It does not determine its own evidential force.
+
+For an input context $z$ and recorded collection $E$, let $\rho(z,E)=A$ be the evidence selected by the receiving policy for evaluation. The context contains every external input used by this selection, including the subject, list, policy interpretation and any applicable validity decisions. The function $\rho$ is part of the instance. The notation imposes no storage layout. A producer may also nominate a subcollection $B$; its effect depends on whether $\rho$ or the evaluator reads that nomination.
+
+\end{definition}
+
+\begin{proof}
+
+This defines evidence selection and separates an assertion from the receiving decision.
+\end{proof}
+
+\par\noindent\textit{Limits.} The recorded collection need not include everything that occurred. Equality of selected evidence says nothing about unrecorded observations. Evidence identity and attribution require their own justification; a name in an item does not authenticate its source.
+
+\par\noindent\textit{Credit.} Definition using the acceptance paper's~\cite{s1} evidence and claim model and the core specification~\cite{s2} \S~1, B4, B5 and B10.
+
+\begin{definition}[Policy and the verdict calculation]\label{public-judgment-fold}
+
+A policy $P$ supplies a deterministic interpretation $J_P(s,L,A)$. It yields finitely many materialized judgments for each requirement. A judgment has outcome holds, fails or unknown, and a strength. The policy supplies a decidable predicate saying whether a judgment meets that requirement's floor. All interpretation dependencies are explicit inputs. Assume that interpretation terminates on the declared domain.
+
+Classify requirement $i$ by the first matching case: fails if an eligible judgment fails; holds if an eligible judgment holds; unknown otherwise. Here unknown is the open requirement of the acceptance paper's~\cite{s1} Proposition 8. Let $F(s,L,P,A)$ return every row outcome and the verdict: rejected if a mandatory row fails; otherwise open if a mandatory row is unknown; otherwise accepted. Advisory outcomes are reported but do not decide that verdict. Let $f$ denote just its verdict component.
+
+A policy may materialize a judgment by evaluating a decidable evidence predicate. That predicate's truth means that the evidence condition is met, not that $\varphi_i$ is true. For example, a firm's policy may interpret an authenticated approval as a holding authorization judgment.
+
+\end{definition}
+
+\begin{proof}
+
+Finite interpretation produces finite judgments. Each row's ordered cases are exhaustive and disjoint. The same holds for the three verdict cases. Thus $F$ is total and deterministic on this domain, and decidable under the stated interpretation and floor premises. This is the argument of the acceptance paper's~\cite{s1} Proposition 8.
+\end{proof}
+
+\par\noindent\textit{Limits.} This fold is the published proposal, not the 0.4.0 protocol's five verdicts or B11's format-validation table. Acceptance cannot bypass an unknown mandatory row. Strength eligibility alone supplies no probability bound.
+
+\par\noindent\textit{Credit.} Definition adopting the acceptance paper~\cite{s1}, Proposition 8, ``The verdict fold of the proposed pure core is total.''
+
+\begin{definition}[Verdict binding and currency]\label{bound-verdict-and-currency}
+
+A verdict reports $F(s,L,P,A)$ and identifies the content judged. For the results below it binds all four inputs, including the policy's interpretation. Write $b(x)$ for an abstract content commitment. Binding integrity means that equality of commitments implies equality of the semantic contents being compared, except on a binding-failure event. The representation must distinguish unequal semantic contents before this assumption can apply.
+
+A verdict is historically correct if its reported full result equals $F$ on its bound inputs. At a comparison point, it is configuration-current if its bound subject, requirement list and interpreted policy equal the current ones. It is evidence-current if it is configuration-current and its bound evidence also equals the currently selected evidence. The comparison uses supplied, determined current inputs.
+
+\end{definition}
+
+\begin{proof}
+
+These are definitions relative to content equality.
+\end{proof}
+
+\par\noindent\textit{Limits.} Binding detects a change only in content actually bound. Binding alone neither authenticates the issuer nor establishes that the reported result is correct. Currency depends on obtaining current inputs; comparing an old copy with itself establishes no currency.
+
+\par\noindent\textit{Credit.} Definition extending the acceptance paper~\cite{s1}, Proposition 3, ``Staleness is exact up to collision,'' to the abstract inputs of Definition~\ref{public-judgment-fold}. Content binding also appears in in-toto and SLSA VSA.
+
+\begin{definition}[Trusted base and uncertainty]\label{assumptions-and-event-laws}
+
+A verdict's trusted base is the stated collection of mechanisms and assumptions required by its claimed guarantee. Examples are correct evaluation, authentic evidence, binding integrity, protected inputs and a justified relationship between evidence and a subject property. Listing an assumption does not establish it.
+
+For probabilistic claims, fix a nonempty class $\mathcal C$ of probability laws on a common measurable world space. Every event used must be measurable. A declared event bound $\epsilon$ means $\sup_{Q\in\mathcal C}Q(B)\le\epsilon$ for its specified event $B$. A bound may instead be not established. That means no justified number is supplied. It is different from a justified bound of zero.
+
+An unavailable observation, an unknown row outcome, and a probability bound that is not established are three different objects. An eligible holding judgment can coexist with no established numerical bound. An unknown row can coexist with a sound zero bound on some evidence event.
+
+\end{definition}
+
+\begin{proof}
+
+These clauses define the logical premises and the meaning of a numerical bound.
+\end{proof}
+
+\par\noindent\textit{Limits.} An ordinal assurance label supplies no calibrated rate. A true bound on one class does not automatically hold on conditional laws obtained from that class. The acceptance paper's Proposition 7 establishes that a truthful failure control for the same fixed check rules out constant-pass behavior; it does not establish a deployment error rate or correctness of the checked proposition.
+
+\par\noindent\textit{Credit.} Definition in the reference-monitor tradition of Anderson 1972~\cite{s3} and in the proof-checking and assurance-case traditions. The separation of labels from rates follows the acceptance paper~\cite{s1}, Proposition 4 and its following remark.
+
+\section{Admission, interpretation and evidence selection}
+
+\begin{theorem}[Admission is acceptance with a separate guard]\label{guarded-admission-equivalence}
+
+Suppose an authorization instance provides predicates $q_1,\ldots,q_n$ of $(\Delta,p,r)$ and evidence $A$, decidable uniformly on the instance's domain of triples and evidence, with
+\[
+\mathsf A_\Delta(p,r)\iff\bigwedge_{j=1}^n q_j(A).
+\]
+Here $q_j(A)$ abbreviates $q_j$ at the specified triple. Make one mandatory requirement for each predicate, and let $L$ contain no other mandatory requirement. Give each such requirement one eligible holding judgment when $q_j(A)$ is true and no eligible judgment otherwise. Then
+\[
+\mathsf{Admit}(\Delta,p,r)\iff G(\Delta,r)\land[f(s,L,P,A)=\mathrm{accepted}].
+\]
+The guard is separate. Pure acceptance does not supply one-shot transition semantics.
+
+\end{theorem}
+
+\begin{proof}
+
+Each encoded row holds exactly when its predicate holds; it never fails. No other row is mandatory, so Definition~\ref{public-judgment-fold} accepts exactly when all predicates hold. Substitute the premise equating that conjunction with $\mathsf A$ into Definition~\ref{structural-admission}. If $n=0$, both conjunctions are true. For any decidable authorization relation, a single uniformly decidable predicate evaluating that relation gives such an encoding. This is a representation result; it does not independently validate that predicate's answer.
+
+Two configuration requests can have identical authorization evidence while one proposed parent assignment creates a containment cycle. The evidence calculation accepts both, but the companion paper's well-formedness guard~\cite{companion} rejects the cyclic result. Repeating the same arguments to a pure function gives the same answer, so that function alone cannot distinguish first execution from repeated execution.
+\end{proof}
+
+\par\noindent\textit{Limits.} A supplied noncomputable authorization relation from the companion paper~\cite{companion} has no executable encoding established here. A verifier for credentials realizes $q_j$ only under its own correctness and identity assumptions. General authorization need not decompose into individual permissions; one predicate may represent the whole bundle. The guard may read state that includes evidence-derived values. It is not assumed independent of all evidence.
+
+\par\noindent\textit{Credit.} New in this model: the explicit connection to abstract authorization in the companion paper~\cite{companion}. The encoding and conjunction reasoning are elementary.
+
+\begin{proposition}[Restricted invariance under library changes]\label{interpretation-preserving-invariance}
+
+A library supplies descriptions of evidence methods and their data. Consider two library versions under a fixed evaluator. If a revision preserves the resolved subject, complete requirement list, interpreted policy, evidence validity and meaning, and every dependency used by $\rho$, it preserves the full result $F$. Preserving policy text alone is insufficient.
+
+\end{proposition}
+
+\begin{proof}
+
+The preservation premises give equal contexts and equal interpreted recorded evidence for $\rho$. Thus the selected evidence sets agree. The four arguments of $F$ agree, so determinism gives equal row outcomes and verdicts.
+
+The validity, requirement-list and interpretation qualifications cannot be dropped individually. Take a holding judgment whose evidence type becomes invalid: it no longer provides a holding row. Separately, let a failing mandatory requirement apply only while a library flag is true. Changing the flag removes that row and can turn rejection into vacuous acceptance. Finally, changing the interpretation of the same raw symbol from holds to fails changes the verdict. These are different changes; each violates a preservation premise that the others keep.
+\end{proof}
+
+\par\noindent\textit{Limits.} This is conditional invariance, not a claim that every library extension is harmless. The third example compares two interpretations; it does not show that a change to data declarations alone can redirect a fixed interpreter.
+
+\par\noindent\textit{Credit.} New in this model as a preservation criterion; its proof is classical equality substitution.
+
+\begin{proposition}[Selection and carriage of evidence]\label{evidence-selection-effects}
+
+Fix a context. For a reachable full selected set $A$, let $\mathcal S(A)\subseteq\mathcal P(A)$ be the subcollections a producer can actually submit. Order row outcomes as fails $<$ unknown $<$ holds. Call a row selection-neutral on the reachable family when $o_i(B)\le o_i(A)$ for every reachable $A$ and every $B\in\mathcal S(A)$. If a row is not selection-neutral, some reachable set has an improving selection; not every set need have one. Three facts hold. (a) Full-set evaluation: if the receiving calculation uses the full $A$, changing only a producer's nomination preserves the result, provided every resolved input and every selection dependency remains equal. (b) Monotone rows: if rows hold by monotone predicates of evidence and never fail, omission cannot improve their outcomes. (c) Carriage: applying (b) to carried evidence additionally requires that carriage interpret each retained item identically and turn omission into subset inclusion after selection.
+
+\end{proposition}
+
+\begin{proof}
+
+Failure of the universal inequality supplies the existential counterexample. (a) All inputs to $F$ stay equal. (b) $B\subseteq A$ implies that a true hold predicate on $B$ is true on $A$. If neither holds, both outcomes are unknown. Reordering has no effect when it preserves the interpreted set.
+
+For a counterexample to neutrality, use one eligible holding judgment and one eligible failing judgment for a mandatory row. The full set rejects; the holding singleton accepts. For a counterexample to (a) without its proviso, let the receiving selector include exactly the nominated items. Both evaluations use their whole selected set, but the nomination changes that set. For a counterexample to (c) without its premise, let a selector keep only the first carried item and let the hold predicate require item $a$. The list $(b,a)$ is open, while omission to $(a)$ or reordering to $(a,b)$ accepts. The hold predicate is monotone on fixed sets; selection failed to preserve subsets.
+\end{proof}
+
+\par\noindent\textit{Limits.} Global nonmonotonicity need not matter on a restricted reachable family. If only holding evidence can reach the row, the failure example is unreachable. Full-set evaluation protects only the evidence recorded and available to the receiver. The tightening hypothesis of the acceptance paper's~\cite{s1} Proposition 2 is implication over complete claim predicates; an ordinal increase alone does not establish it.
+
+\par\noindent\textit{Credit.} New in this model for the stated selection boundary; monotonicity is classical. The acceptance paper, Proposition 2, supplies the related but distinct implication-preserving tightening result.
+
+\section{Harness influence and isolation}
+
+\begin{theorem}[Harness neutrality under isolation premises]\label{harness-influence-boundary}
+
+A harness is a party that can arrange evidence-producing work. Fix an ordered schedule $\Omega$ of other events and compare it with finite interleavings of harness events $\Psi$. Compare at the same decision point after all scheduled events have been processed. Event occurrence and evidence origin are mathematical labels for this comparison; they are not assertions of identity made by an evidence item.
+
+Let $K$ be the protected state projection containing the subject, resolved requirements and policy, interpretation dependencies, and all state needed for selecting non-harness evidence. Impose these sufficient premises:
+
+\begin{enumerate}[label=(\arabic*),itemsep=2pt]
+\item Harness events preserve $K$ and the already recorded non-harness evidence.
+\item At corresponding prefixes, each scheduled event has the same permission to occur and to record its result. In particular, harness events cannot change its authorization, structural preconditions or access to names it needs.
+\item When a scheduled event occurs, its next protected state and its whole effect on the recorded non-harness evidence depend only on the current $K$, the current recorded non-harness evidence and fixed inputs unaffected by the harness. Its interpretation and attribution remain fixed.
+\item Selection of each non-harness item depends only on $K$, fixed item content and fixed comparison inputs. It cannot depend on inserted-event counts, unprotected data or harness nominations. Harness additions cannot remove other selected items.
+\item The evaluator is the deterministic set function of Definition~\ref{public-judgment-fold} and reads only its explicit arguments.
+\end{enumerate}
+
+Then the subject, list and policy remain equal, and
+\[
+A_{\Omega\oplus\Psi}=A_\Omega\cup B_\Psi,
+\]
+where $B_\Psi$ is precisely the selected evidence originating in harness events, and $F(\Omega\oplus\Psi)$ denotes $F(s,L,P,A_{\Omega\oplus\Psi})$ at the decision point. Here $\Psi$ ranges over the finite interleavings, so $B_\Psi$ depends on the interleaving. For the realizable family $\mathcal B=\{B_\Psi\}$,
+\[
+\{F(\Omega\oplus\Psi):\Psi\}=\{F(s,L,P,A_\Omega\cup B):B\in\mathcal B\}.
+\]
+In the empty-origin case, where no harness-originating evidence can be selected, the full result is invariant. Excluding an item by its displayed producer name is insufficient when the harness can cause another party to issue it.
+
+\end{theorem}
+
+\begin{proof}
+
+Induct along the common schedule. Initially $K$ and the non-harness evidence agree. Inserted harness events preserve them by premise 1. The next scheduled event occurs in both histories or neither by premise 2. When it occurs, premise 3 gives equal protected updates and equal effects on the recorded non-harness evidence. This proves equality at the decision point. Premise 4 gives equal selection membership for every non-harness item. The remaining selected items originate in harness events, proving the union. Premise 5 gives the displayed outcome image. Every member of $\mathcal B$ is realizable by definition, so both inclusions follow. The empty-origin case substitutes $B=\varnothing$.
+
+The set $R=\bigcup\mathcal B$ need not permit all its finite subsets simultaneously. Joint realizability is sufficient to replace $\mathcal B$ by all finite subsets of $R$. It is not necessary for equality of outcome images: with $A_\Omega=\varnothing$, one mandatory row, a holding item and a failing item, the families $\{\varnothing,\{h\},\{f\}\}$ and $\mathcal P(\{h,f\})$ both realize open, accepted and rejected.
+
+The following model counterexamples explain the premises.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.49\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}@{}}
+\toprule
+Premise dropped & Change caused by a harness event & Result\\\midrule
+1 & Change the policy from fail-priority to ignoring failing evidence. & Rejected becomes accepted.\\[3pt]
+1 & Change the subject or applicability flag so a failing requirement no longer applies. & Rejected becomes accepted.\\[3pt]
+2 & Occupy a name needed by a scheduled creation that would install a stricter requirement. & The stricter requirement is not installed.\\[3pt]
+3 & Replace a writable test input outside $K$ so another party emits holds instead of fails. & Rejected becomes accepted.\\[3pt]
+1 and 3 (combined) & Change the protected interpretation of a raw failure to a holding judgment. & Rejected becomes accepted.\\[3pt]
+4 & Use the number of later events to decide whether evidence is recent. & Inserted scratch events exclude a holding judgment.\\[3pt]
+4 & Let harness input remove a failing item from selection while retaining its recorded evidence. & Rejected becomes accepted.\\[3pt]
+5 & Let the first-arriving judgment decide. & Equal evidence sets yield different results.\\[3pt]
+Empty-origin case misread & The harness causes an authorized service to issue a holding judgment labeled with the service's name. & Excluding only the harness's name leaves influence.\\[3pt]
+\bottomrule
+\end{tabular}
+\end{center}
+\end{proof}
+
+\par\noindent\textit{Limits.} A narrower binding variant is a separate consequence, not part of the theorem. It permits some scheduled evidence computations to read a writable copy. Each such computation must be deterministic on one assigned subject, record the content it actually read, and count only on exact agreement with that subject's binding. The baseline uses the assigned content, and all protected-state, recording and membership dependencies still satisfy the isolation premises. Then, under binding integrity, every selected result from these computations equals its baseline result, because a counted result agrees exactly with the assigned binding; unmatched results can disappear. So the non-harness selected evidence is a subset of the baseline evidence. This prevents substitution of a new result, but permits suppression: a baseline with holding and failing evidence can accept after the failing item disappears. If every mismatch instead yields an unavoidable eligible failure of a mandatory row, and no harness-originating evidence is selected, a mismatch yields rejection; otherwise the baseline result is unchanged. The premises of the theorem are sufficient, not necessary for every neutral system. Constant evaluators are neutral without them. Neutrality does not establish truth: an unchanged accepted judgment can be false. The fixed-schedule comparison does not prove wall-clock fairness or progress when the harness can prevent scheduled work. Binding protection applies to each assigned input; membership in a set of several allowed contents does not establish that the assigned content was used.
+
+\par\noindent\textit{Credit.} Classical noninterference and its unwinding proof method (Goguen and Meseguer 1982, 1984; Rushby 1992) in this framing: premises 1--3 are unwinding conditions for the projection consisting of $K$ and the recorded non-harness evidence, and the proof is the standard induction, consistent with stability through a specified face in the companion paper~\cite{companion}. New here is premise 4, evidence selection by origin, and its use with the deterministic set evaluator of premise 5 to state the outcome image.
+
+\section{False acceptance under event bounds}
+
+\begin{theorem}[An abstract event bound for false acceptance]\label{boolean-event-acceptance-bound}
+
+Let $\mathcal C$ be a nonempty class of laws, as in Definition~\ref{assumptions-and-event-laws}, under which $s,L,P$ take fixed values. Let $H_i$ be the event that Definition~\ref{public-judgment-fold} classifies row $i$ as holds, and $D_i$ the event that its property is false. Assume exact evaluation. For each row choose finitely many events $T_{it}$ with $H_i\subseteq\bigcup_t T_{it}$. For each term $t$, supply a finite set of witness events $W_{itj}$ such that $T_{it}\subseteq W_{itj}$ and justified bounds
+\[
+\sup_{Q\in\mathcal C}Q(W_{itj}\cap D_i)\le\epsilon_{itj}.
+\]
+Put $b_{it}=\min_j\epsilon_{itj}$ when at least one such numeric bound is established, and $b_{it}=1$ otherwise. Then
+\[
+\sup_{Q\in\mathcal C}Q(H_i\cap D_i)\le\min(1,\sum_t b_{it}),
+\]
+\[
+\sup_{Q\in\mathcal C}Q(f=\mathrm{accepted}\ \land\ \exists i\in M:D_i)\le\min(1,\sum_{i\in M}\sum_t b_{it}).
+\]
+The witnesses can be conjuncts of Boolean evidence conditions. No independence is required. A missing numerical justification gives only the trivial contribution 1; it is not a zero error law.
+
+\end{theorem}
+
+\begin{proof}
+
+Intersect the cover of $H_i$ with $D_i$. For each $j$, event inclusion gives $Q(T_{it}\cap D_i)\le Q(W_{itj}\cap D_i)\le\epsilon_{itj}$. Take the smallest available bound, or use $Q(T_{it}\cap D_i)\le1$. Finite subadditivity gives the first sum. Acceptance implies that every mandatory row holds. False acceptance is therefore contained in $\bigcup_{i\in M}(H_i\cap D_i)$. Subadditivity gives the second sum. The inequalities hold for every $Q$ in the same class, so taking suprema preserves the constants. Cap at 1.
+
+If two witness events coincide and have probability $1/5$ on bad worlds, their conjunction can also have probability $1/5$; multiplication would give the unsound value $1/25$. If a hold condition only says that no failure is recorded, an empty evidence set can hold on an always-bad world. The displayed bound evaluates to zero exactly when every relevant term has an established zero witness bound; an empty term family contributes zero. Overlapping terms can make the sum strict.
+\end{proof}
+
+\par\noindent\textit{Limits.} Every numerical premise concerns its stated event on this fixed class. With two equiprobable worlds selecting different singleton mandatory lists, each local false-acceptance event can have probability $1/2$ while acceptance of a false requirement occurs with probability 1. A realized list's sum is not an unconditional bound for varying lists. Also $Q(B)=1/2$ can coexist with $Q(B\mid B)=1$; the unconditional bound is not a conditional guarantee. Binding or authentication failure must be excluded by the premises or included in the events being bounded. The acceptance paper, Proposition 4, explains why labels alone cannot supply these bounds; its Proposition 7 explains why a failure control alone cannot supply them.
+
+\par\noindent\textit{Credit.} Classical in this framing: Boole's inequality and event inclusion, stated in textbooks such as Mitzenmacher and Upfal (2005), cited in the related work. See Notes on Randomized Algorithms, \S~4.2~\cite{s4}.
+
+\section{Currency, replay and factorization}
+
+\begin{proposition}[Historical correctness and current applicability differ]\label{historical-validity-and-currency}
+
+Historical correctness survives a later change to current inputs. Suppose a receiving rule admits a verdict only if its bound commitments equal the commitments of the current subject, list and interpreted policy. Under binding integrity, no configuration-stale verdict passes that rule, except on a binding-failure event. Requiring evidence-currency additionally excludes a verdict with changed selected evidence. The rule must imply the required currency condition; mentioning it is insufficient.
+
+\end{proposition}
+
+\begin{proof}
+
+Historical correctness compares the reported result with the original inputs; later inputs do not occur in that equality. If some bound component differs from its current counterpart, its commitment differs under binding integrity. The relevant currency conjunction is false, so a rule implying it is false. The evidence case adds one equality. Conversely, equal components pass those equality checks, though other receiving conditions can still reject.
+
+For counterexamples, keep the subject fixed and add a mandatory requirement or change the policy: subject-only binding does not detect the change. Keep subject, list and policy fixed and add failing evidence: configuration-currency remains true while evidence-currency becomes false. A receiving predicate $\neg\mathrm{current}$, or $\mathrm{current}\lor\mathrm{true}$, admits stale content.
+\end{proof}
+
+\par\noindent\textit{Limits.} This proves exclusion relative to supplied current values and the actual binding scope, up to binding failure. It does not make a historical acceptance false retrospectively, authenticate a source, or establish a subject property.
+
+\par\noindent\textit{Credit.} Classical content-equality reasoning in this framing, extending the acceptance paper~\cite{s1}, Proposition 3.
+
+\begin{proposition}[Replay verifies a calculation]\label{replay-calculation-not-truth}
+
+Given the exact bound inputs and a correct implementation of $F$, replay matches a verdict's full result if and only if the verdict is historically correct. Matching only the top-level verdict is insufficient. Successful replay alone does not establish evidence authenticity, completeness or the subject property.
+
+\end{proposition}
+
+\begin{proof}
+
+The replayer returns $F$ on those inputs. Equality to that value is historical correctness by Definition~\ref{bound-verdict-and-currency}. A mandatory failing row and an advisory row can give the same rejected verdict while the advisory outcome is altered; checking all outcomes detects the alteration. For the truth limit, two worlds can share every evidence item and computed outcome while $\varphi_i$ differs. For authenticity, the same input bytes can be presented by their source or copied by another party. The deterministic calculation distinguishes neither pair.
+\end{proof}
+
+\par\noindent\textit{Limits.} Retrieved inputs must match the committed semantic content under binding integrity. Deterministic execution of a different function is not a correct replay. Correct replay does not show that $\rho$ was supplied all relevant observations. Proof-carrying evidence gives stronger property conclusions only with the proof system's soundness and a correct statement-to-subject connection.
+
+\par\noindent\textit{Credit.} Classical deterministic replay and proof-checking reasoning in this framing.
+
+\begin{proposition}[Elementary factorization of the verdict fold]\label{materialized-judgment-factorization}
+
+Let $\pi(s,L,P,A)$ retain the requirement identifiers, their mandatory flags, and for each row the set of outcomes of its eligible materialized judgments. There is a fixed fold $g$ with $F=g\circ\pi$.
+
+\end{proposition}
+
+\begin{proof}
+
+For each row, $g$ tests membership of fails, then holds, and otherwise returns unknown. It applies Definition~\ref{public-judgment-fold}'s verdict rule to the mandatory rows. These are precisely the tests defining $F$, so substitution gives the equality, including every reported row outcome.
+\end{proof}
+
+\par\noindent\textit{Limits.} The projection itself depends on interpretation and floor evaluation. Factorization does not establish an implementation boundary.
+
+\par\noindent\textit{Credit.} Classical functional factorization in this framing; the fold is the acceptance paper's~\cite{s1} Proposition 8.
+
+\section{Modeling heuristic}
+
+\begin{remark}[Keep only distinctions required by the questions]\label{requirement-led-modeling}
+
+State the acceptance questions before choosing the representation. Retain subject identity, evidence meaning, authority or binding when erasing it can change a required answer. Distinguish a semantic need from a decision about where to implement it. For example, equal approval evidence with different authorization relations can give different admission answers; equal evidence about different package contents can give different relevance answers.
+
+\end{remark}
+
+These examples motivate a modeling practice. They are not a complete irredundancy construction.
+
+\par\noindent\textit{Limits.} The companion paper's structural witnesses~\cite{companion} prove only its own requirement-relative result. The examples here establish neither a smallest vocabulary nor a smallest executable mechanism.
+
+\par\noindent\textit{Credit.} A suggested practice, informed by Liedtke's functional design criterion and the reducts and relative irredundancy in the companion paper~\cite{companion}.
+
+\section{Related work}
+
+Reference monitors make mediation and protected enforcement central. Saltzer and Schroeder state complete mediation and least privilege; the reference-monitor concept of Anderson 1972~\cite{s3} is an antecedent. Definition~\ref{structural-admission} abstracts these concerns rather than deriving enforcement from a policy declaration. See The Protection of Information in Computer Systems~\cite{s5}.
+
+Liedtke's On $\mu$-kernel Construction~\cite{s6} (1995) uses functional arguments for what belongs in a microkernel. Remark~\ref{requirement-led-modeling} uses that as a heuristic. seL4: Formal Verification of an OS Kernel~\cite{s7} (2009) proves implementation-level correctness under explicit assumptions. The semantic results here supply no comparable implementation proof.
+
+Proof-carrying code~\cite{s8} supplies evidence for a receiver to check against a safety policy. Proof-carrying authentication~\cite{s9} applies proof checking to authorization. The evidence in this model may be defeasible, so Proposition~\ref{replay-calculation-not-truth} separates checking the decision from establishing its property. SACM 2.3~\cite{s10} supplies structured assurance-case vocabulary for claims, evidence and argument; Definition~\ref{assumptions-and-event-laws} keeps their assumptions explicit.
+
+in-toto~\cite{s11} supplies software supply-chain integrity and verification. SLSA v1.2 Verification Summary Attestation~\cite{s12} reports verification results for artifacts. Its policy digest is recommended and input attestations are optional. Those choices do not purport to supply calibrated failure probabilities. SCITT, RFC 9943~\cite{s13} supplies signed-statement transparency and leaves relying parties to determine trust in issuers and transparency services. W3C Verifiable Credentials 2.0~\cite{s14} separates verification from validation of claims for a use. These are predecessors for binding and receiving-party policy, not systems presumed to lack them.
+
+The acceptance paper supplies concrete foundations: Proposition 1 on deterministic coverage; Proposition 2 on tightening under implication preservation; Proposition 3 on binding; Proposition 4 and its remark on label-only bounds; Proposition 5 on chains; Proposition 6 on separation of duties; Proposition 7 on failure controls; and Proposition 8 on the proposed pure fold. Its Proposition 5 distinguishes indeterminate elements, requirement coverage and validation errors. Theorem~\ref{harness-influence-boundary}'s non-interference is between parties, not that chain property. Its Proposition 6 requires an issuer distinct from the producer under an identity assumption. Definition~\ref{structural-admission}'s abstract authorization does not impose that separation; Theorem~\ref{harness-influence-boundary}'s empty-origin case requires its own stated restriction. See the acceptance paper~\cite{s1}.
+
+The public Parts I--VII provide the following context. The titles and identifiers are given in their publication record~\cite{s15}. No theorem-level correspondence beyond the cited statements is claimed; the proofs above state their own premises.
+
+\begin{description}[leftmargin=4.5em,labelwidth=4em,itemsep=4pt]
+\item[Part I.] A Fault-Tolerance Threshold for Gated Agentic Computation~\cite{p1}. Verification floors and shared blind spots.
+\item[Part II.] Generated Gates Inherit Their Generator's Blind Spots~\cite{p2}. Shared blind spots under the paper's model.
+\item[Part III.] Escape, Cost, and Correlation at the Verification Floor of Gated Agentic Computation~\cite{p3}. Assurance framing and correlation.
+\item[Part IV.] Progressive Semantic Mechanization~\cite{p4}. Decision, production and acceptance as separate closure axes; same-family limitations under representation and coverage premises. Another family is not automatically stronger.
+\item[Part V.] Beyond Constant Fault Rates~\cite{p5}. The dependence of conclusions on fault-process assumptions.
+\item[Part VI.] Risk-Gated Mechanization~\cite{p6}. Robust admissibility, severity and reviewer comparison.
+\item[Part VII.] Allocation and Coordination under Scarce Resources~\cite{p7}. Resource constraints on admissible choices.
+\end{description}
+
+The companion paper~\cite{companion} supplies the structural language and abstract authorization used here. This paper adds an acceptance interpretation and the conditional results above. It claims neither invention of evidence-based authorization nor proof that a concrete organization enforces its declared policy.
+
+Noninterference is from Goguen and Meseguer 1982~\cite{s23}; the unwinding method is from Goguen and Meseguer 1984~\cite{s24} and Rushby 1992~\cite{s25}. Theorem~\ref{harness-influence-boundary}'s premises 1--3 are unwinding conditions in this model, for the projection consisting of $K$ and the recorded non-harness evidence. Boole's inequality, used in Theorem~\ref{boolean-event-acceptance-bound}, is stated in Mitzenmacher and Upfal 2005~\cite{s26}.
+
+\section{Limitations}
+
+Each result depends on its stated premises. An authorization relation need not be computable, and atomic structural admission does not establish distributed execution. The chosen requirements need a separate substantive justification. Evidence selection does not recover unrecorded observations. Names and ordinal labels alone establish neither authenticity nor calibrated probabilities. The isolation premises are sufficient; they do not establish truth, fairness or progress. The event bounds apply to their fixed class and inputs. Binding and replay do not establish a subject property. Factorization does not establish an implementation boundary. The modeling heuristic proves no smallest vocabulary or executable mechanism.
+
+\section{Reproducibility}\label{sec:repro}
+
+The script \texttt{simulate\_acceptance\_admission.py} reproduces the finite instances and counterexamples in this paper with the Python 3 standard library. Run
+\begin{quote}\small
+\texttt{python3 simulate\_acceptance\_admission.py}
+\end{quote}
+It prints PASS or FAIL for each claim, labelled by the paper item it supports, and exits with a nonzero status on any failure. The 15 positive checks exercise structural guards and encoded authorization, the verdict fold, interpretation-preserving changes, evidence selection and, as context, the acceptance paper's implication-preserving tightening. They enumerate scheduled interleavings under the isolation premises, compare realizable outcome images, and test assigned-input binding and suppression. They also check event bounds, the distinction between unknown outcomes and unestablished bounds, currency, full replay and factorization. The modeling heuristic is illustrated, not proved.
+
+Event probabilities use exact rational arithmetic. The event-bound check samples 2048 finite laws with the fixed seed 173; the other checks enumerate finite cases or evaluate fixed examples. The following quantities describe these finite checks, not measurements of a deployed system.
+\begin{center}\small
+\begin{tabular}{p{0.66\textwidth}r}
+\toprule Quantity & Value\\\midrule
+Theorem~\ref{guarded-admission-equivalence}: guarded authorization cases & 1984\\
+Definition~\ref{public-judgment-fold}: fold cases & 8192\\
+Theorem~\ref{boolean-event-acceptance-bound}: sampled finite laws & 2048\\
+Theorem~\ref{boolean-event-acceptance-bound}: two-row world assignments & 4096\\
+Proposition~\ref{historical-validity-and-currency}: component substitutions & 16\\
+Proposition~\ref{materialized-judgment-factorization}: factorizations & 128\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{samepage}
+The 33 negative controls assert false claims about structural validity, one-shot execution, interpretation, selection, tightening, harness isolation and event origin, binding and suppression, event bounds and conditioning, currency, replay, truth, authenticity and eligibility. Each must be rejected. Some controls are fixed witnesses that exhibit counterexamples stated in the paper, not searches.
+
+\noindent For example, run
+\begin{quote}\footnotesize
+\verb|python3 simulate_acceptance_admission.py --negative-control marginals-multiply|
+\end{quote} It prints \texttt{REJECTED false marginals-multiply claim} with its paper label and exits 1. The \verb|--help| option lists every control name. Without flags, rejection of each false claim counts as a PASS; a successful run ends with \texttt{48/48 claims PASS} and exits 0. These finite checks do not replace the proofs or validate a running implementation.
+\end{samepage}
+
+\section*{Code and data availability}
+
+The standard-library Python script \texttt{simulate\_acceptance\_admission.py} reproduces the finite checks of Section~\ref{sec:repro}. All instances are included in the script; no external data are required. It is at \url{https://github.com/ivmat/gated-computation-sim}.
+This paper is archived under DOI~\href{https://doi.org/10.5281/zenodo.24945734}{10.5281/zenodo.24945734}.
+
+\begin{thebibliography}{99}
+
+\bibitem{companion} I. Matija\v{s}evi\'c. A Structural Theory of System Organization: Requirements, Authority and Change in Gated Computation. Part VIII of this series. Preprint, 2026. DOI~\href{https://doi.org/10.5281/zenodo.24945727}{10.5281/zenodo.24945727}.
+
+\bibitem{s1} I. Matija\v{s}evi\'c. Acceptance as a Protocol for Delegated Work: Claims, Failure Witnesses and Refusal. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.23482715}.
+
+\bibitem{s2} I. Matija\v{s}evi\'c. Acceptance Format and Protocol: Core Specification. Version 0.4.0, revision \texttt{paper-acceptance-v1}, 2026. \url{https://github.com/ivmat/acceptance-format/blob/paper-acceptance-v1/format_acceptance/spec/core.md}.
+
+\bibitem{s3} J. P. Anderson. \emph{Computer Security Technology Planning Study}, Volume II. Technical Report ESD-TR-73-51, Electronic Systems Division, US Air Force, October 1972. \url{https://csrc.nist.gov/files/pubs/conference/1998/10/08/proceedings-of-the-21st-nissc-1998/final/docs/early-cs-papers/ande72.pdf}.
+
+\bibitem{s4} J. Aspnes. \emph{Notes on Randomized Algorithms}. Yale University lecture notes, revision of 26 October 2026. \url{https://www.cs.yale.edu/homes/aspnes/classes/469/notes.pdf}.
+
+\bibitem{s5} J. H. Saltzer and M. D. Schroeder. The Protection of Information in Computer Systems. \emph{Proceedings of the IEEE} 63(9):1278--1308, 1975. \url{https://web.mit.edu/Saltzer/www/publications/protection/Basic.html}.
+
+\bibitem{s6} J. Liedtke. On $\mu$-Kernel Construction. \emph{15th ACM Symposium on Operating Systems Principles (SOSP)}, pp.~237--250, 1995. \url{https://os.itec.kit.edu/deutsch/65_1029.php}.
+
+\bibitem{s7} G. Klein, K. Elphinstone, G. Heiser, J. Andronick, D. Cock, P. Derrin, D. Elkaduwe, K. Engelhardt, R. Kolanski, M. Norrish, T. Sewell, H. Tuch, and S. Winwood. seL4: Formal Verification of an OS Kernel. \emph{22nd ACM Symposium on Operating Systems Principles (SOSP)}, pp.~207--220, 2009. \url{https://sel4.org/Research/pdfs/sel4-formal-verification-os-kernel.pdf}.
+
+\bibitem{s8} G. C. Necula. Proof-Carrying Code. \emph{24th ACM SIGPLAN--SIGACT Symposium on Principles of Programming Languages (POPL)}, pp.~106--119, 1997. \url{https://doi.org/10.1145/263699.263712}.
+
+\bibitem{s9} A. W. Appel and E. W. Felten. Proof-Carrying Authentication. \emph{6th ACM Conference on Computer and Communications Security (CCS)}, pp.~52--62, 1999. \url{https://doi.org/10.1145/319709.319718}.
+
+\bibitem{s10} Object Management Group. \emph{Structured Assurance Case Metamodel (SACM)}. Version 2.3, formal/23-05-08, 2023. \url{https://www.omg.org/spec/SACM/2.3/About-SACM}.
+
+\bibitem{s11} S. Torres-Arias, H. Afzali, T. K. Kuppusamy, R. Curtmola, and J. Cappos. in-toto: Providing farm-to-table guarantees for bits and bytes. \emph{28th USENIX Security Symposium}, pp.~1393--1410, 2019. \url{https://www.usenix.org/conference/usenixsecurity19/presentation/torres-arias}.
+
+\bibitem{s12} SLSA Community. \emph{Supply-chain Levels for Software Artifacts: Verification Summary Attestation (VSA)}. SLSA specification v1.2, 2025. \url{https://slsa.dev/spec/v1.2/verification_summary}.
+
+\bibitem{s13} H. Birkholz, A. Delignat-Lavaud, C. Fournet, Y. Deshpande, and S. Lasker. \emph{An Architecture for Trustworthy and Transparent Digital Supply Chains}. RFC~9943, IETF, June 2026. \url{https://www.rfc-editor.org/rfc/rfc9943}.
+
+\bibitem{s14} World Wide Web Consortium. \emph{Verifiable Credentials Data Model v2.0}. W3C Recommendation, 15 May 2025. \url{https://www.w3.org/TR/vc-data-model-2.0/}.
+
+\bibitem{s15} I. Matija\v{s}evi\'c. \emph{Gated Agentic Computation---verification-floor papers}. Publication-record repository, Parts I--VII revision, 2026; README content revision identified by SHA-256 prefix \texttt{2b864792d6c33}. \url{https://github.com/ivmat/gated-computation-sim}.
+
+\bibitem{p1} I. Matija\v{s}evi\'c. A Fault-Tolerance Threshold for Gated Agentic Computation: Reliable Long-Horizon Work from Unreliable Executors. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.20820968}.
+
+\bibitem{p2} I. Matija\v{s}evi\'c. Generated Gates Inherit Their Generator's Blind Spots: A Diversity Floor for Self-Generated Verification. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.20837102}.
+
+\bibitem{p3} I. Matija\v{s}evi\'c. Escape, Cost, and Correlation at the Verification Floor of Gated Agentic Computation. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.21456783}.
+
+\bibitem{p4} I. Matija\v{s}evi\'c. Progressive Semantic Mechanization: Compiling Intellectual Work into Deterministic Programs with Typed Semantic Holes. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.23119225}.
+
+\bibitem{p5} I. Matija\v{s}evi\'c. Beyond Constant Fault Rates: Reliability Bounds for Gated Computation and Semantic Mechanization. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.23293740}.
+
+\bibitem{p6} I. Matija\v{s}evi\'c. Risk-Gated Mechanization: Severity, Verifiability, and Decisions Invariant to the Executor's Error Law. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.23324667}.
+
+\bibitem{p7} I. Matija\v{s}evi\'c. Allocation and Coordination under Scarce Resources: Admissible Routing, Prices, Review Sets, and Containment for Gated Work. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.23449199}.
+
+\bibitem{s23} J. A. Goguen and J. Meseguer. Security Policies and Security Models. \emph{IEEE Symposium on Security and Privacy}, pp.~11--20, 1982. \url{https://doi.org/10.1109/SP.1982.10014}.
+
+\bibitem{s24} J. A. Goguen and J. Meseguer. Unwinding and Inference Control. \emph{IEEE Symposium on Security and Privacy}, pp.~75--86, 1984. \url{https://doi.org/10.1109/SP.1984.10019}.
+
+\bibitem{s25} J. Rushby. \emph{Noninterference, Transitivity, and Channel-Control Security Policies}. Technical Report CSL-92-02, SRI International, 1992. \url{https://www.csl.sri.com/papers/csl-92-2/}.
+
+\bibitem{s26} M. Mitzenmacher and E. Upfal. \emph{Probability and Computing: Randomized Algorithms and Probabilistic Analysis}. Cambridge University Press, 2005. \url{https://doi.org/10.1017/CBO9780511813603}.
+
+\end{thebibliography}
+
+\end{document}
