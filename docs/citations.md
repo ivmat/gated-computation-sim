@@ -94,9 +94,19 @@ Cite whichever paper you use, via its Zenodo DOI:
   url          = {https://doi.org/10.5281/zenodo.24945734},
   note         = {Preprint; archived on Zenodo.}
 }
+
+@misc{matijasevic2026typeclosure,
+  author       = {Ivo Matija\v{s}evi\'c},
+  title        = {Semantic Closure at the Type Layer:
+                  Mechanizing the Passive Part of a System before Its Programs},
+  year         = {2026},
+  doi          = {10.5281/zenodo.24955417},
+  url          = {https://doi.org/10.5281/zenodo.24955417},
+  note         = {Preprint; archived on Zenodo.}
+}
 ```
 
 > Paper DOIs: `10.5281/zenodo.20820968` (paper 1), `10.5281/zenodo.20837102` (paper 2),
-> `10.5281/zenodo.21456783` (paper 3), `10.5281/zenodo.23119225` (paper 4), `10.5281/zenodo.23293740` (paper 5), `10.5281/zenodo.23324667` (paper 6), `10.5281/zenodo.23449199` (paper 7), `10.5281/zenodo.24945727` (paper 8), and `10.5281/zenodo.24945734` (paper 9). Each GitHub Release that Zenodo archives gets its own version
+> `10.5281/zenodo.21456783` (paper 3), `10.5281/zenodo.23119225` (paper 4), `10.5281/zenodo.23293740` (paper 5), `10.5281/zenodo.23324667` (paper 6), `10.5281/zenodo.23449199` (paper 7), `10.5281/zenodo.24945727` (paper 8), `10.5281/zenodo.24945734` (paper 9), and `10.5281/zenodo.24955417` (paper 10). Each GitHub Release that Zenodo archives gets its own version
 > DOI; if Zenodo assigns a *concept* DOI (one that always resolves to the latest version), prefer that
 > for early "cite my work" use.

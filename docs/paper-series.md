@@ -1,4 +1,4 @@
-# The nine papers
+# The ten papers
 
 [Repository index](../README.md) · [Citation entries](citations.md)
 
@@ -124,6 +124,21 @@ Content binding separates historical correctness from current applicability, and
 verifies the calculation but not authenticity or truth. These are mathematical models, not
 measurements.
 
+**10 — Semantic Closure at the Type Layer** *(Mechanizing the Passive Part of a System before Its Programs)* · **published**, DOI [10.5281/zenodo.24955417](https://doi.org/10.5281/zenodo.24955417) ·
+[`paper_semantic_closure.pdf`](../paper_semantic_closure.pdf) · [`paper_semantic_closure.tex`](../paper_semantic_closure.tex) · reproduce with
+[`simulate_semantic_closure.py`](../simulate_semantic_closure.py). Builds on paper 4, which mechanizes the active part of a
+system: its work programs. This paper mechanizes the passive part: the formats, types, link
+types, vocabularies and protocols that state what records mean. Closing a meaning there
+precomputes semantic closure: the reader is fixed once, when the type is defined, and every
+later record and program inherits it. A decision has a closed-view mechanism only if it factors
+through the closed view, and exactly then when the closed readers have finite ranges. The
+weighted share of such decisions does not decrease under format promotion and, under stated
+premises, equals the share that programs can mechanize from the closed view, correctly where
+the closed readers are right, without new readers. A wrong reader can also raise it, so it should be
+reported with the mass it leaves uncovered. Typing a link does not close a claim that it
+carries, and no check over the description separates correct from premature closure in
+general. These are mathematical models, not measurements.
+
 **How they fit.** (1) derives, under its model, a floor set by the verification stack's shared blind
 spot; (2) argues that, under the paper's model, it cannot be lowered from inside a single model family,
 and what lowers it (imported diversity, reality-grounding); (3) works out what the floor costs, how it
@@ -133,13 +148,15 @@ executor for deterministic mechanisms, and what evidence that closure needs at t
 without them; (6) adds severity to the mechanization decision of (4) and states when
 mechanization is mandatory or forbidden; (7) shares scarce resources (attention, review,
 compute, time) among the options that (1)–(6) admit; (8) describes the organized system in which such work runs — its parts, use, state, history and
-authority; (9) treats acceptance as admission, with what evidence-based verdicts guarantee.
+authority; (9) treats acceptance as admission, with what evidence-based verdicts guarantee;
+(10) moves closure from the programs of (4) into the description language — formats, link types,
+vocabularies and protocols — and states what that buys and where it stops.
 
 **Scope of the claims.** These are unreviewed preprints. Their results are statements about the stated
 models, reproduced here by the included simulations and checks; none has been validated on a deployed agent
 system. Paper 2's headline equality (floor = blind-set mass) relies on an achievability assumption that
 deserves independent review; its lower-bound direction — the floor is *at least* the blind-set mass —
-is the claim to rely on. Paper 4 estimates none of its modeled quantities from data. Papers 5–9 are likewise
+is the claim to rely on. Paper 4 estimates none of its modeled quantities from data. Papers 5–10 are likewise
 mathematical models, not measurements; their scripts check finite instances and
 counterexamples and do not replace the proofs.
 

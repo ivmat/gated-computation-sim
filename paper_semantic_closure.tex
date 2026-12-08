@@ -1,0 +1,587 @@
+\documentclass[11pt]{article}
+\emergencystretch=2em
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\conv}{\mathrm{conv}}
+\title{Semantic Closure at the Type Layer:\\Mechanizing the Passive Part of a System\\before Its Programs}
+\author{Ivo Matija\v{s}evi\'c}
+\date{December 2026}
+\hypersetup{pdftitle={Semantic Closure at the Type Layer: Mechanizing the Passive Part of a System before Its Programs},pdfauthor={Ivo Matija\v{s}evi\'c}}
+\newcommand{\paperdoi}{DOI \href{https://doi.org/10.5281/zenodo.24955417}{10.5281/zenodo.24955417}}
+\newcommand\blfootnote[1]{\begingroup\renewcommand\thefootnote{}\footnote{#1}\addtocounter{footnote}{-1}\endgroup}
+\begin{document}
+\maketitle
+\blfootnote{\textcopyright~2026 Ivo Matija\v{s}evi\'c.\ This work is licensed under a Creative Commons
+Attribution 4.0 International (CC BY 4.0) license, \url{https://creativecommons.org/licenses/by/4.0/}.\ Preprint, \paperdoi.}
+
+
+\begin{abstract}
+
+Part~IV of this series mechanizes the active part of a system: it treats work as a program with typed semantic holes and closes them one at a time by promotion. This paper, Part~X of the series, mechanizes the passive part: the formats, types, link types, vocabularies and protocols that state what records mean. Closing a meaning there precomputes semantic closure. The reader that decides it is fixed once, when the type is defined, and every later record and every program that reads it inherits the closure without a new reader. We state what this buys and where it stops. A decision has a closed-view mechanism only if it factors through the closed view, and, when the closed readers have finite ranges or the factor is in the check language, exactly then. The weighted share of such decisions does not decrease under a format promotion that closes further elements and keeps readers, scopes and weights. It is exact on the instances where the closed readers are right, so a wrong reader can also raise it, and it should be reported with the mass it leaves uncovered. Under fixed scopes and weights and finite reader ranges, it equals the share of decisions that programs can mechanize from the closed view, correctly where the closed readers are right, without new readers. A closed output type supplies a candidate acceptance mechanism, and acceptance closes at every site that adopts it; typed work programs satisfy analogues of preservation, progress and substitution. Closed link types make graph decisions such as reachability and change impact mechanical; edge-local link rules are checked per link and acyclicity is not; typing a link does not close a claim that it carries; the claim stays a semantic hole, with a named judge, until a reader is declared authoritative for it. Under append-only rulings, stored vocabulary meanings are stable, and extending a vocabulary forces fixed readers into a choice between partial readers and risked premature closure that no check without the ruling can detect. Closed protocols are checkable before they are implemented. No check over the description separates correct from premature closure in general, a regression reopens at most the decisions that depend on it, and refinement can close decisions by excluding instances. The results are elementary statements in a model, not measurements.
+
+\end{abstract}
+
+\section{Introduction}
+
+A system has an active part and a passive part. The active part is the work it runs: programs, and the sites in them where a model or a person still decides, produces or accepts. The passive part is what states the meaning of the records the work reads and writes: formats, types, vocabularies, links and protocols. Part~IV of this series, \emph{Progressive Semantic Mechanization}, mechanizes the active part. It treats work as a program with typed semantic holes and closes those holes one at a time by promotion, under acceptance control.
+
+This paper, Part~X of the gated-computation series, mechanizes the passive part. We call its formats, types, link types, vocabularies and protocols the type layer. Its thesis is that closing a meaning in a type, a link type, a vocabulary or a protocol \textbf{precomputes semantic closure}. The reader that decides the meaning is fixed once, when the type is defined. Every later record of that type, and every program that reads it, inherits the closure without a new reader. A program written later, the active part, starts from the closure the passive part already holds.
+
+The results state what this precomputation buys and where it stops:
+
+\begin{enumerate}[label=(\arabic*),itemsep=2pt]
+\item what closed meanings decide, and the exact limit of that (Results~\ref{closure-inheritance}--\ref{static-share-monotone}), and how passive closure bounds and supplies the correct closed-view mechanization of the active part (Theorem~\ref{passive-to-active-closure});
+\item how a closed output type supplies closed acceptance at every site that adopts it, and preservation, progress and substitution for programs whose holes are typed (Results~\ref{closed-type-closes-acceptance}--\ref{typed-program-soundness});
+\item what typed links make mechanical, which link rules a per-link check can decide, and why typing does not close the claim that a link carries (Results~\ref{link-locality}--\ref{link-claim-hole});
+\item when stored vocabulary meanings are stable, and why a new code leaves exhaustive and defaulted readers, fixed before its ruling, with a choice between losing totality and risking premature closure (Proposition~\ref{vocabulary-stability-and-extension});
+\item protocols that are checkable before they are implemented (Proposition~\ref{closed-protocol-monitor});
+\item why no internal check separates correct from premature closure in general, which decisions a regression can reopen, and what refinement and migration preserve (Results~\ref{premature-closure-invisible}--\ref{refinement-closure}).
+\end{enumerate}
+
+Where a term collides with an established meaning elsewhere, we keep the term and a footnote gives the exact definition used here. The results are elementary; their contribution is exact boundaries stated in one model. No measured rate is claimed. The static closed share is a mathematical property of a description and its intended meanings, not an observed mechanization rate. Parts VIII and IX supply the structural model of systems and the acceptance calculation to which Definition~\ref{format-instance-language} and the related work relate.
+
+A proven result holds under its stated premises. Credit distinguishes definitions, new results in this model and classical results in this framing.
+
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item A model of the passive part: formats, closure profiles, decisions, typed links, vocabularies, protocols, hole types and refinement (Definitions~\ref{format-instance-language}--\ref{refinement-migration}).
+\item The exact limit of mechanization from closed meanings, a static closed share that is exact and monotone, and its relation to the correct closed-view mechanization of programs (Results~\ref{closure-inheritance}--\ref{passive-to-active-closure}).
+\item Acceptance closure at sites that adopt the mechanism of a closed output type, and preservation, progress and substitution for typed work programs (Theorem~\ref{closed-type-closes-acceptance}, Proposition~\ref{typed-program-soundness}).
+\item For typed links: which link rules a per-link check decides, the condition under which graph decisions are mechanical, and why typing does not close the claim of a link (Propositions~\ref{link-locality}--\ref{link-claim-hole}).
+\item Stability of stored vocabulary meanings and the extension choice (Proposition~\ref{vocabulary-stability-and-extension}), and protocols checkable before implementation (Proposition~\ref{closed-protocol-monitor}).
+\item Three limits of the passive part: premature closure is invisible to internal checks, regressions reopen at most their dependents, and refinement closes decisions by exclusion, with reader-preserving migration possible exactly on conservative stored sets (Results~\ref{premature-closure-invisible}--\ref{refinement-closure}).
+\end{enumerate}
+\paragraph{Terms.} Semantic hole, closure state, mechanism, executor, promotion, regression and reality-grounded evidence have the meanings of Part~IV~\cite{p4}. We also call an element or rule that is not closed a semantic hole of the description; this extends Part~IV's term from sites of a program to elements of a format. Each result states whether it is classical in this framing or new in this model.
+
+\section{Model}
+
+\begin{definition}[Format, instance and check language]\label{format-instance-language}
+
+A \textbf{format} is a triple $F=(E,\mathrm{dom},R)$. $E$ is a finite set of elements. Each element $e$ has a value domain $\mathrm{dom}(e)$: a typed value or a vocabulary. $R$ is a finite set of rules. An \textbf{instance} of $F$ is a finite structure of records and links at one store revision; $\mathrm{Inst}(F)$ is a nonempty set of instances. Each element $e$ determines a \textbf{stored value} $s_e(I)$ in every instance $I$. A \textbf{check language} $L$ is a set of total functions, each computed by a terminating program with explicit semantics over effective representations of its arguments. It contains every stored-value map $s_e$, every constant and every finite table over finite sets, and it is closed under composition, tupling and folds over finite sequences, such as the records or links of an instance or the steps of a trace. A format is \textbf{finitely presented} when $\mathrm{Inst}(F)$ is finite and effectively enumerable.
+
+\end{definition}
+
+\par\noindent\textit{Limits.} $L$ is a parameter. A stratified rule language, a total functional language and the decidable fragment of the type-definition language of a record store are instances. The results depend only on the closure properties stated. Totality alone does not make a function a mechanism in Part~IV's sense; the requirement of a terminating program with explicit semantics does. A format plays the role of a kind declaration in Part~VIII: the intended meanings of its rules play the role of Part~VIII's kind predicates over intended values. When a rule meaning is a function of element meanings, as Theorem~\ref{closed-type-closes-acceptance} (4) assumes, the correspondence is exact.
+
+\par\noindent\textit{Credit.} Definition. Formats with typed elements and admissibility rules are standard (schema languages, shape languages); the form here is chosen for the results below.
+
+\begin{definition}[Meaning, readers and the closure profile]\label{closure-profile}
+
+Each element $e$ has an \textbf{intended meaning} $m_e:\mathrm{Inst}(F)\to \mathcal M_e$. It is not assumed computable or written down. Each rule $r$ has an intended meaning $A_r:\mathrm{Inst}(F)\to\{0,1\}$. The \textbf{closure profile} $\kappa_F$ gives every element and every rule one of three states.
+
+\begin{itemize}[itemsep=2pt]
+\item \texttt{closed}: the format declares a \textbf{reader} $\rho_e\in L$ with values in $\mathcal M_e$ for the element (a \textbf{checker} $c_r\in L$ with values in $\{0,1\}$ for the rule) and makes it authoritative: every process that needs the meaning uses the reader's value.
+\item \texttt{open}: a reviewed determination states that the explicit semantics of the format do not determine the meaning.
+\item \texttt{unknown}: no determination has been made.
+\end{itemize}
+
+An element or rule in state \texttt{closed} has \textbf{semantic closure}\footnote{Semantic closure here means Part~IV's closure state \texttt{closed}, applied to an element or rule of a description: a reader with explicit, accepted semantics is authoritative for its meaning. It does not mean the semantic closure of a language that contains its own semantic predicates, a notion due to Tarski and studied by Priest, or Pattee's semantic closure of the relation between symbols and dynamics in living systems.}. $C\subseteq E$ is the set of closed elements. The \textbf{semantic residual} of $F$ is the set of elements and rules that are not closed. For $U\subseteq E$ the \textbf{closed view} of an instance is the tuple $\nu_U(I)=(\rho_e(I))_{e\in U\cap C}$. A closed element is \textbf{prematurely closed} when $\rho_e(I)\ne m_e(I)$ for some instance $I$; a closed rule likewise when $c_r(I)\ne A_r(I)$ for some $I$.
+
+\end{definition}
+
+\par\noindent\textit{Limits.} Closure is a declaration of authority. The equation $\rho_e=m_e$ cannot be checked from the description, because $m_e$ is not a program; Theorem~\ref{premature-closure-invisible} makes this precise. Whether a server is available is a separate status: Part~IV calls an axis with no available server blocked, and blocked is not a fourth closure state. A vocabulary with an open extension point is not a closed domain unless its reader assigns every extension a meaning; Proposition~\ref{vocabulary-stability-and-extension} treats this.
+
+\par\noindent\textit{Credit.} Definition. The three closure states and the convention that closure records authority, not correctness, are Part~IV's, applied here to format elements and rules.
+
+\begin{definition}[Decisions and the static closed share]\label{decision-static-share}
+
+A \textbf{decision} $d$ over $F$ has a declared read set $\mathrm{rd}(d)\subseteq E$, an output set $\mathrm{Out}_d$, and an \textbf{intended decision} $\delta_d:\mathrm{Inst}(F)\to\mathrm{Out}_d$ that depends only on the meanings of its read set: $\delta_d(I)=g_d\bigl((m_e(I))_{e\in\mathrm{rd}(d)}\bigr)$ for a function $g_d$, the \textbf{decision rule}. The \textbf{correctness set} of $d$ is $J_d=\{I:\rho_e(I)=m_e(I)\text{ for every }e\in\mathrm{rd}(d)\cap C\}$. A \textbf{mechanism} for $d$ on a set $J$ of instances is a function $M\in L$ with $M(I)=\delta_d(I)$ for every $I\in J$. A \textbf{closed-view mechanism} for $d$ is a mechanism that is a function of $\nu_{\mathrm{rd}(d)}$, the closed view of the declared read set.
+
+For a scope $S\subseteq\mathrm{Inst}(F)$, $d$ is \textbf{format-closed on $S$} when there is a function $f$, not necessarily in $L$, with $\delta_d(I)=f\bigl(\nu_{\mathrm{rd}(d)}(I)\bigr)$ for every $I\in S\cap J_d$. It is \textbf{format-closed} when it is format-closed on $\mathrm{Inst}(F)$. Let a finite set $D$ of decisions, each with a fixed scope $S_d$, carry fixed weights $w(d)\ge0$ with positive sum. The \textbf{static closed share} is
+\[
+c_{\mathrm{static}}=\frac{\sum\{w(d):d\in D\text{ format-closed on }S_d\}}{\sum_{d\in D}w(d)}.
+\]
+
+\end{definition}
+
+\par\noindent\textit{Limits.} A mechanism for $d$ on $J$ is a qualified term: a mechanism in Part~IV's sense, in $L$, that is also correct on $J$. The read set is declared. A decision whose declared read set omits an element it depends on has an intended decision that is not of the stated form; the definitions then do not apply. The static closed share is a mathematical quantity. It depends on intended meanings through the correctness sets, so evaluating it needs premises or evidence about those meanings; it is not computable from the description text alone, and it is not a measured rate. Weights and scopes are inputs; no weight is measured here.
+
+\par\noindent\textit{Credit.} Definition. The weighted share follows the closed share of Part~IV; the static form is new in this model.
+
+\begin{definition}[Typed links]\label{typed-links}
+
+A \textbf{link type} $\ell$ names a source record type, a target record type and a \textbf{carrier format} $F_\ell$ for the link's own record. A \textbf{link} of type $\ell$ in an instance has a source handle, a target handle and a record of $F_\ell$. The \textbf{stored relation} of $\ell$ in an instance is the finite set of (source, target) handle pairs of its links. The intended relation $m_\ell$ is the set of pairs that ought to be linked, so a pair missing from the store is part of the meaning. A \textbf{relation reader} $\rho_\ell\in L$ returns a finite set of handle pairs; for a stored type it is the extraction of the stored relation. The relation of $\ell$ is closed when the format declares a relation reader authoritative for $m_\ell$ in the sense of Definition~\ref{closure-profile}; declaring the type alone does not close it. The \textbf{local view} of a link is the tuple of closed views of its own record, of its source record and of its target record, without the handles. Local views are \textbf{update-stable} when adding or removing a link leaves the local view of every other link unchanged. A \textbf{link rule} of type $\ell$ is \textbf{edge-local} when it holds on an instance exactly when one predicate in $L$ holds on the local view of every link of type $\ell$. Other link rules are \textbf{graph-level}. A \textbf{derivation rule} for a derived type is a function $\Delta$ in $L$ of the relations of base types, for example the transitive closure of one type or the composition of two. The intended relation of the derived type is $m_\ell=\Delta(m_{\ell_1},\ldots,m_{\ell_k})$. A derived type is \textbf{virtual} when its links are not stored. A derived type may be stored only when all its base types are stored, and then the format requires its stored relation to equal $\Delta$ of the stored base relations on every instance. For decisions, a link type counts as an element with meaning $m_\ell$ and reader $\rho_\ell$; read sets, closed views, correctness sets and the reader dependence graph of Proposition~\ref{regression-propagation} extend to it. A link type \textbf{carries a claim} when its carrier has an element $\gamma$ whose intended meaning $m_\gamma$ is a truth value about its endpoints, such as \emph{supports}, \emph{satisfies} or \emph{refutes}, and the type names a \textbf{judge}: the reader or the executor whose verdict on $\gamma$ is authoritative.
+
+\end{definition}
+
+\par\noindent\textit{Limits.} The local view excludes handles, so that a per-link check sees meanings, not identities. A closed field that acts as an identifier carries identity back into the local view; Proposition~\ref{link-locality} therefore states the instance sets on which its claims hold. A judge that is an executor leaves $\gamma$ not closed: open or unknown in the sense of Definition~\ref{closure-profile}.
+
+\par\noindent\textit{Credit.} Definition. Typed links are old: typed hypertext links (Trigg and Weiser 1986~\cite{s1}), typed properties with declared characteristics in the Web Ontology Language (OWL 2 Primer~\cite{s2}), and typed trace links in requirements engineering (Ramesh and Jarke 2001~\cite{s3}). The relation reader, the local view and the split into a closed relation and a judged claim are chosen for the results below.
+
+\begin{definition}[Vocabularies and rulings]\label{vocabulary-rulings}
+
+A \textbf{vocabulary element} $e$ stores codes. A \textbf{ruling} at time $t$ is an authoritative act that either adds a code $u$ with a meaning $\mu(u)$, which closes $u$, or retires a code, which forbids it in new records. $V_t$ is the set of codes ruled and not retired by time $t$, and $\mu_t$ assigns each code ruled by time $t$ its current meaning. A record that stores code $u$ at time $s$ has \textbf{stored meaning} $\mu_s(u)$; read at time $t\ge s$, its meaning is $\mu_t(u)$. A ruling history is \textbf{append-only without reuse} when every ruling either adds a code never ruled before or retires a code, and no ruling changes the meaning of a code. A reader for $e$ is \textbf{historical} from time $s$ when it has one case for every code ruled by time $s$, retired codes included, and those cases do not change later. A reader is \textbf{exhaustive} for $V_t$ when it is defined by one case for each code of $V_t$ and is undefined on every other code. It is \textbf{defaulted} when it has one case for each code of $V_t$ and one default value for every other code.
+
+\end{definition}
+
+\par\noindent\textit{Limits.} An exhaustive reader is not in $L$ over a domain larger than $V_t$, because $L$ contains total functions only. It is a reader on the scope of instances whose codes lie in $V_t$. Closure is then scoped, as in Part~IV.
+
+\par\noindent\textit{Credit.} Definition. Controlled vocabularies and enumerated types are standard; rulings as the acts that close codes are new in this model.
+
+\begin{definition}[Protocols and acceptance closure]\label{protocol-acceptance-closure}
+
+A \textbf{protocol} $P$ has a finite set of states $Q$, an initial state $q_0$, and a finite set of transitions. A transition $t=(q,a,F_t,g_t,q')$ names a source state, a role, a message format, a guard and a target state. Every message instance carries, as a stored value, the tag of exactly one format, and it \textbf{matches} a transition when its tag names $F_t$. The guard is a decision over $F_t$ with output $\{0,1\}$, read set $\mathrm{rd}(t)$ and intended decision $\varphi_t=h_t\bigl((m_e)_{e\in\mathrm{rd}(t)}\bigr)$ for a rule $h_t$. When every element of $\mathrm{rd}(t)$ is closed, its \textbf{declared evaluation} is $\hat g_t=h_t\bigl((\rho_e)_{e\in\mathrm{rd}(t)}\bigr)$, the construction of Proposition~\ref{closure-inheritance}. A \textbf{trace} is a finite sequence of pairs (role, message instance). A trace is \textbf{admissible} when some run from $q_0$ uses transitions whose roles equal the roles of the trace, whose formats its messages match, and whose intended guards hold at every step. A trace is \textbf{correctly checked} when, at each step, the message lies in the correctness set of the guard of every transition that matches the step's role and tag and leaves a state that the preceding prefix reaches under the intended guards. $P$ is \textbf{deterministic} when at most one transition leaves each state for each role and format. $P$ is \textbf{acceptance-closed} when every guard reads only closed elements, its rule $h_t$ is in $L$, and its declared evaluation $\hat g_t$ is used as the guard. For protocols $P_1$ and $P_2$ with disjoint states, the \textbf{sequential composition} at a state $q_f$ of $P_1$ identifies $q_f$ with the initial state of $P_2$ and keeps every transition of both. The \textbf{interleaving} has the states $Q_1\times Q_2$ and the initial state $(q_{0,1},q_{0,2})$. Each transition of one component gives the transitions that make its move in that coordinate, with the same role, format and guard, while the other coordinate stays fixed.
+
+\end{definition}
+
+\par\noindent\textit{Limits.} Acceptance closure concerns which traces are admissible. Which transition a role chooses, and what a message contains, are decisions and productions with their own closure; they are not treated here.
+
+\par\noindent\textit{Credit.} Definition. Finite-state protocols with guarded transitions are standard; the closure condition is new in this model.
+
+\begin{definition}[Hole types and typed work programs]\label{hole-types}
+
+A \textbf{hole type} $\tau=(F_{\mathrm{in}},F_{\mathrm{out}})$ names an input format and an output format. Instances of $F_{\mathrm{out}}$ are pairs $(x,y)$ of an instance $x$ of $F_{\mathrm{in}}$ and an output $y$, so its rules state the output contract. $\mathrm{Sat}_{\mathrm{in}}(\tau)$ is the set of instances of $F_{\mathrm{in}}$ that pass every declared checker of $F_{\mathrm{in}}$, and $\mathrm{Sat}_{\mathrm{out}}(\tau)$ is the set of pairs that pass every declared checker of $F_{\mathrm{out}}$. A rule that is not closed has no declared checker and constrains neither set. The \textbf{candidate acceptance mechanism} of $\tau$ is the conjunction of the declared checkers of $F_{\mathrm{out}}$. A site of a work program in the sense of Part~IV \textbf{adopts} it on a scope $S$ when that mechanism is installed as the authoritative acceptance server on $S$, its verdict is used for every input in $S$, no executor serves acceptance on $S$, and the axis is not blocked there. A \textbf{typed work program} is a work program in which every site $v$ carries a hole type $\tau_v$ and an \textbf{assembly map} $\alpha_v$ in $L$. The map takes the outputs of the predecessors of $v$ and an external input from a declared set $X_v$ to an instance of $F_{\mathrm{in}}(\tau_v)$. The program is \textbf{well-typed} when, for every site $v$, every external input in $X_v$ and every choice of one pair in $\mathrm{Sat}_{\mathrm{out}}(\tau_u)$ for each predecessor $u$, the map $\alpha_v$ applied to that input and the outputs of those pairs gives an instance in $\mathrm{Sat}_{\mathrm{in}}(\tau_v)$. A \textbf{substitution} at site $v$, axis $a$ and scope $S$ installs a mechanism as the authoritative server of that axis on $S$. It leaves every hole type, assembly map and other server unchanged. It is a \textbf{promotion} when the closure state of the axis on $S$ was open or unknown, whether or not the axis was blocked, and a \textbf{replacement} when it was closed.
+
+\end{definition}
+
+\par\noindent\textit{Limits.} A hole type supplies the input and output contracts of a semantic hole in Part~IV. Scope, authority, effects and provenance remain fields of the hole. Closure vectors and scopes are Part~IV's; a hole type adds contracts, not a new closure state. Well-typedness is stated on declared checkers. It is decidable by evaluation on every case when every format involved is finitely presented, every set $X_v$ is a finite list, and the checkers and assembly maps are in $L$. Otherwise it is a premise: with an unbounded natural-number field, containment between two terminating checkers can encode whether a fixed machine halts.
+
+\par\noindent\textit{Credit.} Definition. Part~IV states that a semantic hole carries declared contracts and develops no type system. This definition supplies one; typed holes in programming languages (contextual modal type theory, Nanevski, Pfenning and Pientka 2008~\cite{s4}; typed holes in structure editors, Omar et al. 2017~\cite{s5}) are predecessors for typing incomplete programs.
+
+\begin{definition}[Refinement and migration]\label{refinement-migration}
+
+A \textbf{refinement} of a format $F$ is a format $F'$ with the same elements, the same readers and closure states of elements and of existing rules, and rules $R'\supseteq R$. Each added rule $r'$ has an intended meaning $A_{r'}$ and a checker $c_{r'}\in L$ declared authoritative, and $c_{r'}$ is a function of the closed view $\nu_E$. The instance set is $\mathrm{Inst}(F')=\{I\in\mathrm{Inst}(F):c_{r'}(I)=1\text{ for every added }r'\}$, and it is nonempty. Intended meanings, decisions and weights are inherited: over $F'$ every $m_e$, $A_r$ and $\delta_d$ is the restriction of its old version to $\mathrm{Inst}(F')$, every decision keeps its read set and weight, and its scope becomes $S_d\cap\mathrm{Inst}(F')$. The refinement turns a closed meaning into a checked rule. It is \textbf{conservative on a stored set} $K\subseteq\mathrm{Inst}(F)$ when $K\subseteq\mathrm{Inst}(F')$. A \textbf{migration} of a stored set $K$ is a map $\sigma:K\to\mathrm{Inst}(F')$. It \textbf{preserves readers} when $\rho_e(\sigma(I))=\rho_e(I)$ for every closed element $e$ and every $I\in K$.
+
+\end{definition}
+
+\par\noindent\textit{Limits.} A refinement that narrows a domain is the special case of an added rule on one element. A change of an existing reader is not a refinement in this sense; it is a replacement of that reader, or a regression followed by a promotion. A migration that changes stored values is a change of data: it changes no reader and withdraws no authority.
+
+\par\noindent\textit{Credit.} Definition. Schema refinement, schema versioning and data migration are standard; the closure-preserving forms are chosen for the results below.
+
+\section{What precomputed closure decides}
+
+\begin{proposition}[Closure inheritance]\label{closure-inheritance}
+
+Let every element of $\mathrm{rd}(d)$ be closed and let the decision rule $g_d$ be given as a function in $L$. Then $M_d=g_d\circ(\rho_e)_{e\in\mathrm{rd}(d)}$ is in $L$ and is a mechanism for $d$ on $J_d$. Its fault set $\{I:M_d(I)\ne\delta_d(I)\}$ is contained in $\bigcup_{e\in\mathrm{rd}(d)}\{I:\rho_e(I)\ne m_e(I)\}$, the complement of $J_d$.
+
+\end{proposition}
+
+\begin{proof}
+
+$L$ contains each $\rho_e$ and is closed under tupling and composition, so $M_d\in L$. For $I\in J_d$ every reader in the read set is correct, so $M_d(I)=g_d((m_e(I))_{e\in\mathrm{rd}(d)})=\delta_d(I)$. An instance with $M_d(I)\ne\delta_d(I)$ is therefore not in $J_d$, so some reader of the read set disagrees with its meaning there.
+\end{proof}
+
+\par\noindent\textit{Limits.} The containment can be strict. A reader's disagreement becomes a fault only where $g_d$ is sensitive to that argument, and two disagreements can mask each other. The result does not establish that any reader is correct. That $g_d$ lies in $L$ is a premise, not a consequence.
+
+\par\noindent\textit{Credit.} Classical background in this framing: the correctness of a composition from the correctness of its parts. The order closed below open is analogous to a two-point label lattice in the lattice model of information flow (Denning 1976~\cite{s6}); no formal reduction is claimed.
+
+\begin{theorem}[The exact limit of mechanization from closed meanings]\label{closed-view-factorization}
+
+Let $d$ be a decision and $\nu=\nu_{\mathrm{rd}(d)}$.
+
+\begin{enumerate}[label=(\arabic*),itemsep=2pt]
+\item $d$ is format-closed if and only if $\delta_d$ is constant on every set $\{I\in J_d:\nu(I)=x\}$.
+\item If $d$ is not format-closed, every function $h$ of the closed view, computable or not, has an instance $I\in J_d$ with $h(\nu(I))\ne\delta_d(I)$.
+\item If $d$ is format-closed with a factor $f$ in $L$, then $f\circ\nu$ is a closed-view mechanism for $d$ on $J_d$.
+\item If every closed reader in $\mathrm{rd}(d)$ has a finite range, then $d$ is format-closed if and only if a closed-view mechanism for $d$ on $J_d$ exists.
+\item Claims 1 to 4 hold on a scope $S$, with $J_d$ replaced by $S\cap J_d$ and format closure replaced by format closure on $S$.
+\end{enumerate}
+
+\end{theorem}
+
+\begin{proof}
+
+(1) A factor $f$ exists exactly when instances with equal closed views have equal intended decisions; define $f(x)$ as that common value. (2) By (1) there are $I,I'\in J_d$ with $\nu(I)=\nu(I')$ and $\delta_d(I)\ne\delta_d(I')$. Then $h(\nu(I))=h(\nu(I'))$, so $h$ is wrong on one of them. (3) $f\circ\nu\in L$ by composition, and it equals $\delta_d$ on $J_d$ by the factorization. (4) If $d$ is format-closed, extend $f$ to the finite product of the reader ranges by an arbitrary value; the result is a finite table, so it is in $L$, and (3) applies. Conversely, a closed-view mechanism is a factor. (5) The same arguments apply on $S\cap J_d$.
+\end{proof}
+
+\par\noindent\textit{Limits.} A decision that is not format-closed may still be mechanized at runtime by a procedure that reads stored values of open elements. That is runtime mechanization, outside format closure; installing such a procedure as authoritative is a substitution in the sense of Definition~\ref{hole-types}, a promotion where the axis was not closed and a replacement where it was. A closed element outside the declared read set can carry the same information as an open one. A mechanism that reads it is a function of a different closed view, and declaring that element in the read set brings the decision under this result. The result says what the format's declared semantics decide, not what an implementation can do. Claim (4) is an existence statement. The table depends on the intended meanings through $\delta_d$; the description names it only in the case of Proposition~\ref{closure-inheritance} or when a factor is given. Choosing among the finitely many tables needs evidence about intent, as Theorem~\ref{premature-closure-invisible} shows for readers.
+
+\par\noindent\textit{Credit.} Classical in this framing: functional dependence (Abiteboul, Hull and Vianu 1995~\cite{s7}), the noninterference view of information flow (Goguen and Meseguer 1982~\cite{s8}), and view determinacy in databases. A query is determined by a set of views exactly when it is constant on their fibres, and determinacy need not give a rewriting in the query language (Segoufin and Vianu 2005~\cite{s9}; Nash, Segoufin and Vianu 2010~\cite{s10}). Claims (1) and (2) are the determinacy condition for the closed view, and claims (3) and (4) state when a determined decision has a mechanism in $L$. New in this model: the statement over closure states and correctness sets, as the boundary of what a format alone can mechanize.
+
+\begin{proposition}[The static closed share is exact and does not decrease under format promotion]\label{static-share-monotone}
+
+A \textbf{format promotion} closes further elements and keeps every existing reader, every scope and every weight. Let $C\subseteq C'$ be the closed sets before and after it.
+
+\begin{enumerate}[label=(\arabic*),itemsep=2pt]
+\item A decision that is format-closed on its scope under $C$ is format-closed on its scope under $C'$.
+\item $c_{\mathrm{static}}(C)\le c_{\mathrm{static}}(C')$.
+\item $c_{\mathrm{static}}$ equals the weight share of decisions $d$ for which some function of the closed view is correct on $S_d\cap J_d$. When every closed reader has a finite range, it equals the weight share of decisions that have a closed-view mechanism on $S_d\cap J_d$.
+\item The inequality in (2) can be strict: closing an element can make format-closed a decision with positive weight that depends on that element alone and is not format-closed before.
+\end{enumerate}
+
+\end{proposition}
+
+\begin{proof}
+
+(1) The correctness set under $C'$ is a subset of the one under $C$, and the closed view under $C'$ determines the one under $C$ by projection. If $f$ factors $\delta_d$ through the old view on the scope, $f$ composed with that projection factors it through the new view on the smaller set. (2) Sum the weights of (1). (3) This is Theorem~\ref{closed-view-factorization} (5) with (1), (2) and (4). (4) Let $\mathrm{rd}(d)=\{e\}$ with $e$ open and $\delta_d=m_e$ non-constant on $S_d$. Under $C$ the closed view is empty, so $d$ is not format-closed on $S_d$. Close $e$ with a reader $\rho_e$; on its correctness set $\delta_d=\rho_e$, so $d$ is format-closed on $S_d$.
+\end{proof}
+
+\par\noindent\textit{Limits.} A format promotion can also be premature, and Proposition~\ref{closure-inheritance} then shows where its faults go. The share is static: it is fixed by the description, the declared read sets and scopes, and the intended meanings, before any run. Establishing its value needs premises or evidence about intended meanings, and it is not a measured mechanization rate. A promotion that changes an existing reader is a different change and is not covered by (1). The share can count closure that is vacuous or premature, because format closure is factorization on $S_d\cap J_d$ and $J_d$ shrinks where a closed reader is wrong. If a closed reader in $\mathrm{rd}(d)$ is wrong on every instance, $J_d$ is empty and $d$ counts with its full weight: let $\mathrm{rd}(d)=\{e\}$ and $\delta_d=m_e=s_e$ with values in $\{0,1,2\}$, and close $e$ with $\rho_e=s_e+1\bmod 3$. A premature format promotion can raise the share where a correct one would not. Let $\mathrm{rd}(d)=\{e,b\}$ with $b$ open, values in $\{0,1,2\}$, $m_e=s_e$, $m_b=s_b$, and $\delta_d=m_b$ if $m_e=0$ and $0$ otherwise. A correct reader of $e$ leaves the fibre $\rho_e=0$ with three values, so $d$ is not format-closed. The premature reader with $\rho_e(I)=1$ if $s_e(I)=0$, and $s_e(I)$ otherwise, removes every instance with $s_e=0$ from $J_d$, and $d$ becomes format-closed. A refinement can raise the share by excluding the whole scope of a decision (Proposition~\ref{refinement-closure}). A report of the share should therefore state beside it the \textbf{uncovered mass}: the sum over decisions of $w(d)$ times the probability of $S_d\setminus J_d$ under a declared distribution on $S_d$.
+
+\par\noindent\textit{Credit.} New in this model; elementary.
+
+\begin{theorem}[Passive closure bounds and supplies the correct closed-view mechanization of the active part]\label{passive-to-active-closure}
+
+Let $W$ be a work program in the sense of Part~IV and $a$ an axis. For each site $v$ in a set $V_F$, let axis $a$ on a fixed scope $S_v\subseteq\mathrm{Inst}(F)$ be a decision $d_v$ over one format $F$. The program routes an input to $S_v$; routing is not part of the observation. Scopes are indivisible: closure is assigned to the whole of $S_v$. Give $d_v$ the scope $S_v$ and the weight $w(d_v)=w_v\,\mathcal D_v(S_v)$, where $w_v$ is the volume share and $\mathcal D_v$ the operating distribution of Part~IV, and let $\sum_{v\in V_F}w(d_v)>0$. For the acceptance axis, $d_v$ is a decision over $F_{\mathrm{out}}$ on the lifted scope $\hat S_v$ of Theorem~\ref{closed-type-closes-acceptance} (4), with the weight $w_v\,\mathcal D_v(S_v)$ of its input scope. Let every closed reader of $F$ have a finite range, before and after every format promotion considered.
+
+\begin{enumerate}[label=(\arabic*),itemsep=2pt]
+\item \textbf{Supply.} If $d_v$ is format-closed on $S_v$, a closed-view mechanism for $d_v$ on $S_v\cap J_{d_v}$ exists in $L$. If the site installs it as the authoritative server of axis $a$ on $S_v$, with no executor serving the axis there, axis $a$ of $v$ is closed on $S_v$. Its faults on $S_v$ lie in $S_v\setminus J_{d_v}$.
+\item \textbf{Bound.} The total weight of the sites of $V_F$ that have a closed-view mechanism on $S_v\cap J_{d_v}$ is $c_{\mathrm{static}}$ with these scopes and weights, times $\sum_{v\in V_F}w(d_v)$. A mechanism outside this count reads more than the closed view of the declared read set or is correct only on a smaller scope. Reading stored values of elements that are not closed is runtime mechanization outside format closure; installing such a mechanism is a substitution in the sense of Definition~\ref{hole-types}, a promotion where the axis was not closed and a replacement where it was. Reading closed elements outside the declared read set is a change of the declared read set, and a smaller scope is a change of scope. The bound is on mechanisms that are correct on $S_v\cap J_{d_v}$. Closure in Part~IV's sense records authority: a site can install a function of the closed view as authoritative for a decision that is not format-closed; that closure is premature and is outside the count.
+\item \textbf{Reuse.} A format promotion of $F$, with scopes and weights fixed and with finite reader ranges after it, raises this total by the weight of the decisions it makes format-closed on their scopes. The same holds, with its own total, in every program that reads $F$. A premature reader $\rho_e$ enters the fault bound of every closed-view mechanism that reads it, at every such site. For the mechanism $g_{d_v}\circ(\rho_f)_{f\in\mathrm{rd}(d_v)}$ of Proposition~\ref{closure-inheritance}, a disagreement of $\rho_e$ becomes a fault only where $g_{d_v}$ is sensitive to it; another closed-view mechanism can fault wherever its own factor is sensitive to it.
+\end{enumerate}
+
+\end{theorem}
+
+\begin{proof}
+
+(1) This is Theorem~\ref{closed-view-factorization} (5) with (4) and (3) on $S_v$. Installing the mechanism as the authoritative server with no executor is Part~IV's closed state on $S_v$. The mechanism is correct on $S_v\cap J_{d_v}$, so its faults on $S_v$ lie outside $J_{d_v}$. (2) By Theorem~\ref{closed-view-factorization} (5) with (2) and (4), a site has a closed-view mechanism on $S_v\cap J_{d_v}$ exactly when $d_v$ is format-closed on $S_v$. Summing the weights of those sites gives $c_{\mathrm{static}}\sum_{v}w(d_v)$ by Definition~\ref{decision-static-share}. (3) The first claim is Proposition~\ref{static-share-monotone} (1) summed over the decisions that change state, with fixed weights; finite ranges after the promotion make each new factor a finite table in $L$, as in Theorem~\ref{closed-view-factorization} (4). For the second, a closed-view mechanism is correct on the correctness set, so its faults lie in the union of the disagreement sets of the closed readers it reads. For the mechanism of Proposition~\ref{closure-inheritance}, a disagreement changes its value only where $g_{d_v}$ depends on that argument. A closed-view mechanism is constrained only on the correctness set, so its factor outside it need not follow $g_{d_v}$.
+\end{proof}
+
+\par\noindent\textit{Limits.} Making a mechanism authoritative is a substitution in the sense of Definition~\ref{hole-types}: a promotion where the axis was not closed on the scope, and a replacement where it was. Both need Part~IV's evidence; format closure guarantees that a candidate exists, not its acceptance. The count assumes each mechanism is correct on its correctness set; it is not a measured share. A mechanism correct on a proper subscope of $S_v$ closes a different scope and counts once that scope and its weight are declared. Sites whose inputs are not instances of one format need the sum over formats. For production, the premise that the axis is a decision asks for one intended output per input; Part~IV's intent predicate can accept several.
+
+\par\noindent\textit{Credit.} New in this model; elementary. It connects the static share to the closed share of Part~IV.
+
+\section{Types close acceptance}
+
+\begin{theorem}[A closed output type supplies closed acceptance at every site that adopts it]\label{closed-type-closes-acceptance}
+
+Let $\tau$ be a hole type whose output format has every rule closed, let $\hat c_\tau=\bigwedge_r c_r$ be its candidate acceptance mechanism, and let $\mathrm{Err}_{\mathrm{acc}}=\{(x,y):\bigwedge_r c_r(x,y)\ne\bigwedge_r A_r(x,y)\}$.
+
+\begin{enumerate}[label=(\arabic*),itemsep=2pt]
+\item $\hat c_\tau$ is in $L$ and equals intended acceptance on every pair where each checker agrees with its rule. At every site $v$ with $\tau_v=\tau$ that adopts $\hat c_\tau$ on a scope $S$, $\kappa_{\mathrm{acc}}(v,S)$ is \texttt{closed}, whatever serves production. Open production with closed acceptance is then an available configuration that typing supplies.
+\item The acceptance closed share of a program is at least $\sum w_v\,\mathcal D_v(S_v)$ over its sites $v$ that adopt, on a scope $S_v$, the candidate acceptance mechanism of an output format with every rule closed.
+\item $\mathrm{Err}_{\mathrm{acc}}\subseteq\bigcup_r\{(x,y):c_r(x,y)\ne A_r(x,y)\}$, and the inclusion can be strict. $\mathrm{Err}_{\mathrm{acc}}$ is one set for every adopting site of every program that uses $\tau$; the acceptance faults of a site on its scope are the pairs of $\mathrm{Err}_{\mathrm{acc}}$ that the site can produce there. Correcting or regressing one checker changes the justification of acceptance at every such site, and it can change their verdicts.
+\item For a hole type whose output format has a rule $r_0$ that is not closed, suppose every rule meaning is a function of the element meanings, so that intended acceptance $\bigwedge_r A_r$ is a decision $d_{\mathrm{acc}}$ over $F_{\mathrm{out}}$ whose read set is all its elements. For an input scope $S$, let $\hat S=\{(x,y)\in\mathrm{Inst}(F_{\mathrm{out}}):x\in S\}$. If $\hat S\cap J_{d_{\mathrm{acc}}}$ has two pairs with equal closed views on which every other rule holds and $A_{r_0}$ differs, then no function of the closed view decides acceptance on $\hat S\cap J_{d_{\mathrm{acc}}}$. Remedies include an executor, reality-grounded evidence in the sense of Part~IV, closing $r_0$ by a checker or a new closed reader, a narrower scope or a refinement, or a runtime mechanism that reads stored values of open elements, installed by a substitution in the sense of Definition~\ref{hole-types}, a promotion where the axis was not closed and a replacement where it was.
+\end{enumerate}
+
+\end{theorem}
+
+\begin{proof}
+
+(1) Each $c_r$ is in $L$, and $L$ is closed under tupling and composition, so $\hat c_\tau\in L$. Where every checker agrees with its rule, $\hat c_\tau$ equals $\bigwedge_r A_r$. Adoption installs $\hat c_\tau$ as the authoritative server on $S$, its verdict is used for every input of $S$, and no executor serves the axis. This is Part~IV's closed state on $S$; production plays no part in it. (2) Each such site contributes the mass of its adopted scope to the closed acceptance mass. (3) If $(x,y)\in \mathrm{Err}_{\mathrm{acc}}$, the two conjunctions differ, so some conjunct differs. For strictness, take two rules with intended values $(0,0)$ and checker values $(0,1)$: one checker disagrees and both conjunctions are 0. Every adopting site runs the same $\hat c_\tau$, so it disagrees with intended acceptance on the same pairs, restricted to what it produces. A change of one checker changes $\hat c_\tau$ only on pairs where every other checker returns 1. (4) The two pairs lie in $\hat S\cap J_{d_{\mathrm{acc}}}$ and have equal closed views. Their intended acceptance is the value of $A_{r_0}$, which differs. By Theorem~\ref{closed-view-factorization} (5) with (1), $d_{\mathrm{acc}}$ is not format-closed on $\hat S$, and Theorem~\ref{closed-view-factorization} (5) with (2) gives the conclusion.
+\end{proof}
+
+\par\noindent\textit{Limits.} Typing supplies a candidate; adoption is a substitution in the sense of Definition~\ref{hole-types}: a promotion where acceptance was not closed on $S$, and a replacement where it was. Both need Part~IV's evidence. Closed acceptance is a declaration of authority. It does not show that accepted outputs meet the intent: a checker can accept conformance to a contract that misses the intent, as Part~IV notes, and Theorem~\ref{premature-closure-invisible} shows that no internal check separates this from a correct checker in general. The share bound counts adopted scopes, not the escape mass of their checkers. Typing does not fix the state of production, which may be open, unknown or closed, and may be blocked.
+
+\par\noindent\textit{Credit.} New in this model; elementary. Part~IV's table of production and acceptance closure names ``executor synthesis under a deterministic checker''; the result says that a type supplies its checker. Contract checking is its predecessor: design by contract (Meyer 1992~\cite{s11}) and runtime contracts for higher-order functions (Findler and Felleisen 2002~\cite{s12}) check a declared postcondition at each call. New here is the closure state that adoption gives at every site of every program that uses the type.
+
+\begin{proposition}[Preservation, progress and substitution for typed work programs]\label{typed-program-soundness}
+
+Let $W$ be a well-typed typed work program.
+
+\begin{enumerate}[label=(\arabic*),itemsep=2pt]
+\item \textbf{Preservation.} In a run whose external inputs lie in their declared sets and in which every site's output pair passes its declared output checkers, every site's input passes its declared input checkers.
+\item \textbf{Progress.} Let every site that a run reaches have every axis it uses, decision, production and acceptance, closed on a scope that contains its input, with every needed input and server available. Then the mechanized part of the run makes no executor call and ends: either every reached site accepts its output and the run completes, or the run stops at the first site whose acceptance rejects. What follows a rejection, such as Part~IV's fallback, is outside this claim. If a reached site uses an axis that is not closed on the scope of its input, an executor serves that axis there or the axis is blocked; blocked is a status of availability, separate from the closure states.
+\item \textbf{Substitution.} A substitution at site $v$, axis $a$ and scope $S$ keeps $W$ well-typed. It changes the server of axis $a$ of $v$ on $S$ and nothing else. A promotion makes that axis closed on $S$ and on every subscope of $S$; a replacement leaves its closure state unchanged. If the substitution is on the production axis and the mechanism's output pairs on $S$ pass the declared output checkers, preservation still holds. Substitutions on the acceptance and decision axes return verdicts and decisions, not instances of $F_{\mathrm{out}}$, and need contracts of their own.
+\end{enumerate}
+
+\end{proposition}
+
+\begin{proof}
+
+(1) Induct over a topological order of the acyclic program. The input of $v$ is $\alpha_v$ applied to its external input and to the outputs of pairs of its predecessors, each of which passes its output checkers; well-typedness gives that the input passes the input checkers of $v$. (2) Each closed axis is served by an available mechanism in $L$, which terminates, so each reached site makes its decision, produces its output and returns its verdict without an executor. The program is a finite acyclic graph, so the run reaches finitely many sites, and it completes unless a verdict rejects; the first rejection ends the mechanized part. If an axis is not closed, Part~IV's states say that an executor serves it, or no server is available and the axis is blocked. (3) Well-typedness reads only the hole types, the assembly maps and the declared checkers, which a substitution leaves unchanged. Installing an authoritative mechanism on $S$ is Part~IV's closed state on $S$ and on each subscope; a replacement changes the server, not the state. The claim on preservation is (1) for a run with the new mechanism.
+\end{proof}
+
+\par\noindent\textit{Limits.} Preservation is relative to declared checkers, not intended meanings; premature checkers carry their faults downstream as Proposition~\ref{closure-inheritance} states. Progress says nothing about the correctness of mechanisms, only that the mechanized part needs no executor. Part~IV's statement that promotion preserves the contract while replacing the implementation is the production case of the substitution claim made exact.
+
+\par\noindent\textit{Credit.} New in this model; elementary. Related classical background: progress and preservation in the syntactic approach to type soundness (Wright and Felleisen 1994~\cite{s13}). The statement here is over closure states and declared checkers of holes, without an operational semantics of terms, so it is an analogue of their theorem, not an instance of it.
+
+\section{Typed links}
+
+\begin{proposition}[Edge-local link rules are checked per link; acyclicity is not]\label{link-locality}
+
+Fix a link type $\ell$.
+
+\begin{enumerate}[label=(\arabic*),itemsep=2pt]
+\item Let local views be update-stable. An edge-local rule holds on an instance if and only if its predicate holds on the local view of each link of type $\ell$. Adding a link can make it false only through the local view of the added link, and removing links never makes it false. So, starting from an instance on which the rule holds, a check at each insertion that reads only the added link's local view enforces it under link insertions and removals. A change to a record's closed view must also re-check the links incident to that record.
+\item Let the \textbf{link view} of a link be its local view together with its two handles. Let the instance set contain a cycle of three links $a\to b$, $b\to c$, $c\to a$ and the three instances with one of those links each, where each link has the same link view in its one-link instance as in the cycle. Then no predicate on link views, applied to every link and conjoined, decides acyclicity on that instance set. So acyclicity is graph-level, even when the check reads handles.
+\item Let the instance set also contain the chain $a\to b\to c\to d$ of three links, whose multiset of local views equals that of the cycle. Then neither acyclicity nor reachability from $b$ to $a$ is a function of the multiset of local views.
+\end{enumerate}
+
+\end{proposition}
+
+\begin{proof}
+
+(1) Update-stability keeps the local views of the other links fixed, and the rule is a conjunction over links of one predicate of the local view; the claims follow from the conjunction. (2) Each one-link instance is acyclic, so a predicate that decides acyclicity holds on the link view of its link. Each link of the cycle has that same link view, so the conjunction over the cycle is true, but the cycle is cyclic. (3) The two instances have equal multisets of local views. The cycle is cyclic and the chain is not, and $b$ reaches $a$ in the cycle and not in the chain. A function of the multiset gives the same value on both. Such instances exist: let every record have the same closed view $x$ and every carrier the same closed view $z$; each link of the cycle $a\to b\to c\to a$ and of the chain $a\to b\to c\to d$ has local view $(z,x,x)$.
+\end{proof}
+
+\par\noindent\textit{Limits.} Graph-level rules can still be closed: a checker over the whole relation, such as a cycle search, is in a check language that contains it. A check triggered at insertion that searches the graph enforces acyclicity; it reads beyond the added link. A store that checks each link only through its own view does not enforce it. Closed fields that identify records can make the multiset of local views determine the graph; (3) then needs its stated premise.
+
+\par\noindent\textit{Credit.} Related classical background: the simplification of integrity checking, under which a constraint that held before an update needs a check only on the inserted tuple (Nicolas 1982~\cite{s14}), for (1); the locality of first-order logic (Gaifman 1982~\cite{s15}) and the fact that transitive closure is not expressible in relational algebra (Aho and Ullman 1979~\cite{s16}). The result here is a statement of information loss under per-link views, not a theorem of first-order expressibility. New in this model: the split as a statement about which link rules a per-link check decides.
+
+\begin{proposition}[Closed link types make graph decisions mechanical]\label{closed-links-mechanize-graph-decisions}
+
+Let a \textbf{graph decision} $d$ read a set $T$ of link types and a set of record elements, and let its intended value be a function of the intended relations of the types in $T$ and the meanings of those elements. Examples are reachability over $T$, the set of records affected by a change through $T$, and the relation of a derived type over $T$.
+
+\begin{enumerate}[label=(\arabic*),itemsep=2pt]
+\item If the relation of every type in $T$ and every record element that $d$ reads are closed, and the decision rule is in $L$, then $d$ has a mechanism in $L$ that reads only closed readers and is correct on its correctness set. Every decision that traverses a closed type reuses the same relation reader, with no new reader.
+\item If a derived type's relation reader is declared as the derivation rule composed with the relation readers of its base types, and adopted as authoritative, the derived type's relation is closed. Its disagreements lie in the union of the disagreement sets of its base readers. A disagreement of a base reader need not change a derived link: a redundant path can mask it.
+\item If the relation of a type in $T$ is not closed, reachability over $T$ need not be format-closed. There is a format, with an instance set, in which two instances in the correctness set have equal closed views and different reachability.
+\end{enumerate}
+
+\end{proposition}
+
+\begin{proof}
+
+(1) This is Proposition~\ref{closure-inheritance}, with the relation readers and the record readers in the read set. (2) The derivation rule is in $L$ and so is its composition with the base readers; adoption makes it authoritative. On an instance where every base reader is correct, it returns $\Delta(m_{\ell_1},\ldots,m_{\ell_k})$, which is the intended derived relation by Definition~\ref{typed-links}. For a stored derived type, Definition~\ref{typed-links} requires the stored relation to equal this value, so its extraction is the same reader. For masking, removing a direct link $a\to c$ from a relation that also holds $a\to b$ and $b\to c$ leaves the transitive closure unchanged. (3) Take records $a,b$, one link type whose relation is open, and two instances that agree on every closed reader and differ in the stored value of an open element, with intended relations $\{(a,b)\}$ in one and $\emptyset$ in the other. Both are in the correctness set, their closed views agree, and $a$ reaches $b$ in the first and not in the second. By Theorem~\ref{closed-view-factorization} (2) no function of the closed view decides reachability on both.
+\end{proof}
+
+\par\noindent\textit{Limits.} Format closure of a graph decision gives a mechanism in $L$ when every relation and record meaning it reads is closed and its decision rule is in $L$, as (1) assumes. Otherwise it gives one only with a factor in $L$ or with finite closed-reader ranges, as in Theorem~\ref{closed-view-factorization} (3) and (4). It does not say that the mechanism is cheap. Reachability is linear in the relation; other graph decisions need not be. Completeness is part of the relation's meaning. This is the closed-world assumption of Reiter 1978~\cite{s20}, applied to one link type; the Web Ontology Language uses open-world semantics, under which a missing pair is unknown. A pair that is linked in intent but missing from the store is a disagreement of the relation reader, a premature closure, and Theorem~\ref{premature-closure-invisible} says that no internal check separates it from a correct relation in general.
+
+\par\noindent\textit{Credit.} Classical in this framing. Derived links from declared property characteristics (transitivity, property chains) are standard in the Web Ontology Language. Consistency checking, inference and change-impact analysis from the semantics of typed requirement relations are in Goknil, Kurtev, van den Berg and Veldhuis 2011~\cite{s17} and Goknil, Kurtev, van den Berg and Spijkerman 2014~\cite{s18}. Affected-set computation over typed dependency edges is what build systems do (Mokhov, Mitchell and Peyton Jones 2018~\cite{s19}). New in this model: the condition, stated over closure states of link types, under which a graph decision is format-closed, and the reuse of one link-type closure by every decision that traverses it.
+
+\begin{proposition}[Typing does not close the claim of a link]\label{link-claim-hole}
+
+Let a link type carry a claim $\gamma$ with a non-constant intended meaning.
+
+\begin{enumerate}[label=(\arabic*),itemsep=2pt]
+\item Typing does not close the claim. Declaring the type does not close its relation either; a declared authoritative relation reader does. Decisions that read only the closed relation and closed carrier elements are covered by Proposition~\ref{closed-links-mechanize-graph-decisions}.
+\item If the judge of $\gamma$ is an executor, $\gamma$ is not closed (it is open or unknown), and typing does not make a decision that depends on $\gamma$ format-closed. Such a decision is not format-closed exactly when its correctness set has two instances with equal closed views and different intended values. There is a format, with an instance set, in which this holds for the decision that returns $m_\gamma$ on one link.
+\item If the judge is a reader declared authoritative, $\gamma$ is closed, and no internal check separates its premature closure from correct closure in general (Theorem~\ref{premature-closure-invisible}).
+\end{enumerate}
+
+\end{proposition}
+
+\begin{proof}
+
+(1) Closure is a declaration in the sense of Definition~\ref{closure-profile} and Definition~\ref{typed-links}, and a type declaration makes none. Proposition~\ref{closed-links-mechanize-graph-decisions} applies to what is closed. (2) An element that is not closed contributes nothing to the closed view. The equivalence is Theorem~\ref{closed-view-factorization} (1). For the instance set, take two instances that agree on every closed reader and differ in the stored value of an open element, such as a free-text justification, with $m_\gamma$ true on the link in one and false in the other. Both lie in the correctness set, and the decision's values differ. (3) This is Theorem~\ref{premature-closure-invisible} for the element $\gamma$.
+\end{proof}
+
+\par\noindent\textit{Limits.} A judge that is an executor is not a weakness of the model; it is the honest state of a claim that the explicit semantics do not decide. A closed element that duplicates the meaning of $\gamma$ on every instance can make such a decision format-closed when it is in the read set; that element's reader then decides the claim and is its judge in effect. Naming the judge in the type is what makes the hole typed: the claim's acceptance is declared, as for a hole in Part~IV.
+
+\par\noindent\textit{Credit.} New in this model as a stated boundary; elementary. Practice already separates mechanical links from judged ones. Requirements tools mark a link suspect when an endpoint changes, which creates an obligation to review it, and event-based traceability notifies the owners of links that a change affects (Cleland-Huang, Chang and Christensen 2003~\cite{s21}). Assurance-case methods isolate the steps that need judgment (Bloomfield and Bishop 2010~\cite{s22}). Abstract argumentation (Dung 1995~\cite{s23}) computes acceptability once attack links are given, and takes their truth as input; the claim of a link is exactly what it takes as given.
+
+\section{Vocabularies}
+
+\begin{proposition}[Stable stored meanings, and the extension choice]\label{vocabulary-stability-and-extension}
+
+Let $e$ be a vocabulary element.
+
+\begin{enumerate}[label=(\arabic*),itemsep=2pt]
+\item \textbf{Stability.} Let every record stored by a time $s$ store a code ruled by time $s$. If the ruling history is append-only without reuse, then $\mu_t(u)=\mu_s(u)$ for every code $u$ ruled by time $s$ and every $t\ge s$. Every stored meaning is stable, and a reader that is historical from time $s$ and correct at time $s$ stays correct on every record stored by time $s$.
+\item \textbf{Reuse breaks it.} If a record stored at time $s$ holds a code $u$ and a later ruling gives $u$ a new meaning, that record has a different meaning when read later, and a reader that was correct on it and does not change becomes prematurely closed on it.
+\item \textbf{Extension.} Let a code $u\notin V_t$ appear in stored records, for example from a writer that follows a later ruling, while the reader is the one fixed for $V_t$. Let $\mathcal M_e$ have at least two values, and let the ruling for $u$ be free to assign any of them. An exhaustive reader for $V_t$ is undefined on records that store $u$, so $e$ stays closed only on the scope of records with codes in $V_t$. A defaulted reader is total, and on records with $u$ it returns the default value. It is prematurely closed on them unless $\mu(u)$ equals that value. A check whose observations are the format text fixed for $V_t$, including the reader, and a finite sample of stored codes, but not the ruling for $u$, returns the same verdict in both cases.
+\end{enumerate}
+
+\end{proposition}
+
+\begin{proof}
+
+(1) No ruling changes a meaning, so $\mu_t$ extends $\mu_s$. A historical reader keeps its case for every code ruled by $s$, retired codes included, so its value on a record stored by $s$ is unchanged and equals the unchanged meaning. (2) Read at the later time, the record's meaning is the new one; an unchanged reader returns the old value. (3) The exhaustive reader has no case for $u$. The defaulted reader returns the default $z$ on $u$. If $\mu(u)\ne z$ it disagrees with the intended meaning on those records. The ruling can give $u$ the meaning $z$ or another value, and the stated observations are the same in both cases, so a check that is a function of them returns the same verdict. This is the argument of Theorem~\ref{premature-closure-invisible} under these observations.
+\end{proof}
+
+\par\noindent\textit{Limits.} The choice in (3) concerns exhaustive and defaulted readers fixed before the ruling. Closing $u$ by the ruling and adding its case to the reader keeps both scopes closed. A check that can read the current rulings can compare the default with $\mu(u)$, and it is outside (3). A reader that interprets codes by a previously accepted encoding rule, so that a code carries its meaning in its structure, reads a structured value, not a vocabulary in the sense of Definition~\ref{vocabulary-rulings}. A vocabulary that allows a code back after retirement, with its old meaning, keeps stability; one that allows it back with a new meaning is a reuse.
+
+\par\noindent\textit{Credit.} Claims (1) and (2) state formally a known rule of terminology design: concept permanence, with no reuse of retired codes (Cimino 1998~\cite{s24}). Related classical background: exhaustiveness checking of case analysis over closed sum types (Maranget 2007~\cite{s25}), schema versioning (Roddick 1995~\cite{s26}), and the expression problem (Wadler 1998~\cite{s27}), which concerns extending both the cases of a datatype and its operations under static typing; the result here concerns fixed readers only. New in this model: the extension choice for fixed readers stated as a choice between losing totality and premature closure, with the invisibility of the latter.
+
+\section{Protocols}
+
+\begin{proposition}[A closed protocol is checkable before it is implemented]\label{closed-protocol-monitor}
+
+Let $P$ be a protocol.
+
+\begin{enumerate}[label=(\arabic*),itemsep=2pt]
+\item If $P$ is acceptance-closed, a monitor in $L$, built from the protocol text alone, accepts exactly the traces that are admissible under the declared guards. Among correctly checked traces it accepts exactly the intended admissible ones.
+\item Let $P$ be deterministic. The \textbf{structural run} of a trace is the longest sequence of transitions from $q_0$ whose roles and formats match the trace step by step; by determinism it is unique. The \textbf{observation} of a trace is its sequence of roles and tags, the length of its structural run, and, for each step that the structural run covers, the closed view of the message over the read set of that step's guard. Let a transition $t$ leave a state that some correctly checked admissible trace reaches, and let the guard of $t$ not be format-closed. Then no function of the observation decides intended admissibility on every correctly checked trace.
+\item The sequential composition and the interleaving of two acceptance-closed protocols with disjoint states are acceptance-closed.
+\end{enumerate}
+
+\end{proposition}
+
+\begin{proof}
+
+(1) The monitor keeps the set of states reachable by the trace read so far. One step maps the current set and a pair (role, message) to the set of targets of the transitions that leave a state of the set, have that role, match the message's tag, and whose guard holds. The guards and the tag are in $L$, the state sets are finite, and the step is a finite table composed with them. The monitor is the fold of this step over the trace, which $L$ contains, followed by a test that the final set is nonempty. Under declared guards this is the definition of admissibility. For a correctly checked trace, induct over its steps: the sets of states reached under declared and under intended guards are equal. At a step, the guards evaluated leave states of the intended set, which equals the declared set by induction. The message lies in the correctness set of each of them, so every closed reader in its read set is correct on the message and $\hat g_t=h_t\bigl((\rho_e)\bigr)=h_t\bigl((m_e)\bigr)=\varphi_t$ there. So the next sets are equal, and the two notions agree. (2) Take a correctly checked admissible trace that reaches the source state $q$ of $t$. Its structural run is its intended run, so it ends at $q$. By Theorem~\ref{closed-view-factorization} (1) the guard of $t$ has two messages of the format of $t$ in its correctness set, with equal closed views over its read set and different intended verdicts. Append each with the role of $t$. By determinism $t$ is the only matching transition from $q$, so both extensions have the same structural run, extended by $t$, and the same observation. Both are correctly checked, and the one with the true verdict is admissible and the other is not. (3) Every guard of either composite is a guard of a component, and both composites have finitely many states.
+\end{proof}
+
+\par\noindent\textit{Limits.} The monitor decides admissibility. It does not choose a role's next transition or produce a message. For a nondeterministic protocol, an open guard may be masked by another admissible run, so (2) needs determinism or a stated replacement. A state that only traces with a premature earlier guard reach gives no witness for (2), which is why (2) asks for a correctly checked trace. For a nondeterministic protocol, correctness along one chosen run is not enough for (1): a premature guard of another matching transition can admit a trace that intent rejects, which is why correct checking quantifies over every matching transition. The protocols are finite-state; data-dependent protocols with unbounded state are outside the results here.
+
+\par\noindent\textit{Credit.} Classical in this framing: finite-state runtime verification (Leucker and Schallhart 2009~\cite{s28}), and typed protocol structure in multiparty session types (Honda, Yoshida and Carbone 2008~\cite{s29}). New in this model: the link from format closure to protocol closure.
+
+\section{Limits of the passive part}
+
+\begin{theorem}[No internal check separates correct from premature closure in general]\label{premature-closure-invisible}
+
+An \textbf{internal check} is a procedure whose verdict is a function of the format text, including its readers and checkers, and of a finite set $Z$ of instances. Let $e$ be a closed element whose meaning set $\mathcal M_e$ has at least two values. For every finite nonempty $Z$ there are two intended meanings $m_e$ and $m'_e$ such that $\rho_e$ is correct for $m_e$ on every instance and prematurely closed for $m'_e$ on an instance of $Z$. Every internal check returns the same verdict for both. So no internal check separates correct closure of $e$ from premature closure in general. The same holds for a closed rule with its checker.
+
+\end{theorem}
+
+\begin{proof}
+
+Let $m_e=\rho_e$. Pick $I_0\in Z$ and a value $y\ne\rho_e(I_0)$ in $\mathcal M_e$; let $m'_e$ equal $\rho_e$ except $m'_e(I_0)=y$. The format text and $Z$ are the same in both cases, so an internal check receives the same input and returns the same verdict. For rules, use $A_r=c_r$ and flip $A'_r$ at one instance of $Z$.
+\end{proof}
+
+\par\noindent\textit{Limits.} The result is about the stated observations. It does not say that a particular premature closure cannot be detected under further premises about intended meanings. The argument does not use the finiteness of $Z$; finite samples are the practical case. Evidence whose verdict depends on the intended meaning can detect premature closure: an executor's judgment, a downstream consumer's acceptance, or another check. Such evidence is reality-grounded in the sense of Part~IV only when it depends on the actual intent on the covered scope. A reopening condition that is an internal check returns the same verdict under both intended meanings, so its firing carries no information about premature closure.
+
+\par\noindent\textit{Credit.} New in this model; elementary, as a statement over closure states. Related classical background: the test-oracle problem, that without an oracle for the intended behaviour a test cannot judge an output (Weyuker 1982~\cite{s30}; Barr, Harman, McMinn, Shahbaz and Yoo 2015~\cite{s31}). It is the format-layer counterpart of Part~IV's result that evidence decided on one representation does not separate twin mechanisms.
+
+\begin{proposition}[A regression can reopen only what depends on it]\label{regression-propagation}
+
+Let readers be built from other readers. The \textbf{reader dependence graph} has an edge $e\to f$ between closed elements when $\rho_f$ is defined by composition from $\rho_e$; let the declared dependences be complete. Let $\mathrm{Aff}(e)$ be $e$ and every element reachable from $e$, and let the \textbf{affected decisions} be those whose read set meets $\mathrm{Aff}(e)$. A \textbf{format regression} of $e$ changes $e$ from closed to open or unknown. It \textbf{cascades} when it also withdraws authority from every reader in $\mathrm{Aff}(e)$, so every element of $\mathrm{Aff}(e)$ becomes open or unknown.
+
+\begin{enumerate}[label=(\arabic*),itemsep=2pt]
+\item Every closed element outside $\mathrm{Aff}(e)$ keeps a reader in $L$ that does not use $\rho_e$.
+\item Every decision that is not affected keeps its correctness set, its format closure and its mechanism.
+\item Under a cascading regression, an affected decision $d$ stays format-closed on its scope if and only if $\delta_d$ factors through the closed view of $\mathrm{rd}(d)\setminus \mathrm{Aff}(e)$ on $S_d\cap J^{\mathrm{after}}_d$, where $J^{\mathrm{after}}_d$ is the correctness set over the remaining closed elements. $J^{\mathrm{after}}_d$ contains $J_d$. The affected set can strictly over-approximate the decisions that lose format closure.
+\item Without cascade, the readers of $\mathrm{Aff}(e)\setminus\{e\}$ stay authoritative but lose their support, since they are built from a withdrawn reader. The affected decisions are then the decisions to review, and (3) holds with $\mathrm{Aff}(e)$ replaced by $\{e\}$.
+\item $\mathrm{Aff}(e)$ and the affected decisions are computable in time linear in the size of the dependence graph and the read sets.
+\end{enumerate}
+
+\end{proposition}
+
+\begin{proof}
+
+(1) A reader of an element outside $\mathrm{Aff}(e)$ is built only from readers of elements not reachable from $e$, by completeness of the declared dependences, so it does not use $\rho_e$. (2) The read set of an unaffected decision does not meet $\mathrm{Aff}(e)$, so its closed elements, their readers by (1), its correctness set and its closed view are unchanged; format closure and Proposition~\ref{closure-inheritance}'s mechanism depend only on these. (3) After the cascade the closed elements of $\mathrm{rd}(d)$ are those outside $\mathrm{Aff}(e)$, and $J^{\mathrm{after}}_d$ asks equality only for them, so it contains $J_d$. The equivalence is Theorem~\ref{closed-view-factorization} (5) with (1) for the remaining closed set. For strictness, let $\mathrm{rd}(d)=\{e,f\}$ with $f$ closed and outside $\mathrm{Aff}(e)$, and $\delta_d=m_f$. Then $d$ is affected, and on $J^{\mathrm{after}}_d$ it equals $\rho_f$, so it stays format-closed. (4) Without cascade only $e$ leaves the closed set; the claim is (3) for that set. (5) Graph search from $e$, then one pass over the read sets.
+\end{proof}
+
+\par\noindent\textit{Limits.} Soundness rests on complete declared dependences. An undeclared use of $\rho_e$ is invisible to the graph. The result concerns format closure; whether a reopened decision is then served by an executor or blocked is outside the format. Derived relations of Proposition~\ref{closed-links-mechanize-graph-decisions} are elements in this graph, so a regression of a link type reaches the derived relations and graph decisions that depend on it; some of them may keep their values. Truth maintenance and incremental view maintenance (Gupta, Mumick and Subrahmanian 1993~\cite{s33}) retract derived facts when a supporting fact changes; here the trigger is a change in the closure state of a reader or a link type, with no fact changed.
+
+\par\noindent\textit{Credit.} Classical in this framing: dependency-directed retraction in truth-maintenance systems (Doyle 1979~\cite{s32}) and suspect links in requirements traceability (Cleland-Huang, Chang and Christensen 2003~\cite{s21}).
+
+\begin{proposition}[Refinement closes decisions by excluding instances; migration preserves what readers preserve]\label{refinement-closure}
+
+Let $F'$ be a refinement of $F$.
+
+\begin{enumerate}[label=(\arabic*),itemsep=2pt]
+\item Conservativity on a finite stored set is decided by evaluating each added checker once on each stored instance.
+\item Every decision $d$ that is format-closed on $S_d$ over $F$ is format-closed on $S_d\cap\mathrm{Inst}(F')$ over $F'$, and $J'_d=J_d\cap\mathrm{Inst}(F')$. With inherited, fixed weights, the static closed share does not decrease.
+\item A refinement can make a decision format-closed without closing any element, so the inequality in (2) can be strict. Let $x$ be closed with a correct reader and $b$ open, let $\mathrm{Inst}(F)$ be two instances with values $(x,b)=(0,0)$ and $(1,1)$ and $m_b=b$, let $d$ read only $b$ with $\delta_d=m_b$, scope $\mathrm{Inst}(F)$ and positive weight, and let the added rule be $x=0$. Then $d$ is not format-closed over $F$ and is format-closed over $F'$.
+\item A migration that preserves readers keeps the closed view, and so the value of every closed-view mechanism, on every stored instance. It does not by itself keep intended correctness.
+\item A reader-preserving migration of a stored set exists if and only if the refinement is conservative on that set. So a reader-preserving migration cannot repair an instance that an added checker rejects.
+\item A migration that changes a closed reader's value on a stored instance is a change of data, not of a reader. The decisions whose closed-view mechanisms, over their declared read sets, can change value there are those whose read set contains an element whose reader value changed. Revalidating them is conservative: it can include decisions whose values do not change.
+\end{enumerate}
+
+\end{proposition}
+
+\begin{proof}
+
+(1) Conservativity is the statement that every added checker returns 1 on every stored instance. (2) Readers and meanings over $F'$ are restrictions, so $J'_d=J_d\cap\mathrm{Inst}(F')$, and each fibre of the closed view within the new scope and correctness set is a subset of a fibre within the old ones. A constant function stays constant on a subset. Weights are fixed, so the share does not decrease. (3) Over $F$ the closed view of $\{b\}$ is empty, $J_d=\mathrm{Inst}(F)$, and $\delta_d$ takes both values, so $d$ is not format-closed. The added checker returns 1 exactly when $\rho_x=0$; it is a function of closed views and keeps only $(0,0)$. Over $F'$ the single fibre has one instance, so $d$ is format-closed. No element changed state. (4) Closed-view mechanisms are functions of closed views, which a reader-preserving migration keeps; the intended meanings of $\sigma(I)$ need not equal those of $I$. (5) Each added checker is a function of $\nu_E$, which a reader-preserving migration keeps, so $c_{r'}(\sigma(I))=c_{r'}(I)$. Since $\sigma(I)\in\mathrm{Inst}(F')$, every stored $I$ passes every added checker, so the refinement is conservative on the set. Conversely, on a conservative set the identity is a reader-preserving migration. (6) Readers and their authority are unchanged, and the input of a closed-view mechanism changes only through the changed reader values.
+\end{proof}
+
+\par\noindent\textit{Limits.} An added checker can be premature in two ways. It can reject an instance that is valid in intent, with $c_{r'}(I)=0$ and $A_{r'}(I)=1$: a false rejection. It can admit an instance that is invalid in intent, with $c_{r'}(I)=1$ and $A_{r'}(I)=0$: a false admission. Under the observations of Theorem~\ref{premature-closure-invisible}, no internal check separates either from a correct checker in general. Claims (4) and (6) concern closed-view mechanisms only. A mechanism that reads stored values of elements that are not closed can change under a reader-preserving migration, and under a migration that changes no reader value in the decision's read set. Claim (3) moves the decision from the format's closed meanings to its rules; its correctness rests on the added checker. The share claim of (2) needs fixed weights. If the weights are recomputed after a refinement, as the mass weights of Theorem~\ref{passive-to-active-closure} would be, a decision's weight shrinks with its scope, and the share can move either way. A refinement that excludes the whole scope of a decision makes it format-closed vacuously, as Proposition~\ref{static-share-monotone} notes.
+
+\par\noindent\textit{Credit.} New in this model; elementary. Schema versioning and migration are standard (Roddick 1995~\cite{s26}).
+
+\section{Related work}
+
+The lattice model of information flow is from Denning~\cite{s6} (1976), and noninterference from Goguen and Meseguer~\cite{s8} (1982). Functional dependence is treated in Abiteboul, Hull and Vianu~\cite{s7} (1995). View determinacy and its gap to rewriting are from Segoufin and Vianu~\cite{s9} (2005) and Nash, Segoufin and Vianu~\cite{s10} (2010); Theorem~\ref{closed-view-factorization} restates that condition for the closed view of a format, with correctness sets, and asks for a mechanism in the check language. The closed-world assumption is from Reiter~\cite{s20} (1978). Dependency-directed retraction is from Doyle~\cite{s32} (1979), and incremental view maintenance from Gupta, Mumick and Subrahmanian~\cite{s33} (1993).
+
+Progress and preservation are from Wright and Felleisen~\cite{s13} (1994). Typed holes in incomplete programs appear in contextual modal type theory, Nanevski, Pfenning and Pientka~\cite{s4} (2008), and in the Hazelnut structure editor calculus, Omar et al.~\cite{s5} (2017). Those holes are unfinished terms of a program; the holes here are Part~IV's delegation points, and the type supplies their acceptance. Design by contract is from Meyer~\cite{s11} (1992), and contracts for higher-order functions from Findler and Felleisen~\cite{s12} (2002). Runtime verification is surveyed in Leucker and Schallhart~\cite{s28} (2009). The test-oracle problem is from Weyuker~\cite{s30} (1982) and is surveyed in Barr et al.~\cite{s31} (2015). Multiparty session types are from Honda, Yoshida and Carbone~\cite{s29} (2008).
+
+Simplified integrity checking is from Nicolas~\cite{s14} (1982). Locality of first-order logic is from Gaifman~\cite{s15} (1982). That transitive closure is not expressible in relational algebra is from Aho and Ullman~\cite{s16} (1979). Exhaustiveness checking of pattern matching is treated in Maranget~\cite{s25} (2007). The expression problem is from Wadler~\cite{s27} (1998). Schema versioning is surveyed in Roddick~\cite{s26} (1995). Desiderata for controlled vocabularies, among them concept permanence and no reuse of codes, are from Cimino~\cite{s24} (1998).
+
+Typed links in hypertext are from Trigg and Weiser~\cite{s1} (1986). Property characteristics and chains are in the OWL 2 Primer~\cite{s2}. Reference models for trace links are in Ramesh and Jarke~\cite{s3} (2001), and event-based traceability in Cleland-Huang, Chang and Christensen~\cite{s21} (2003). The closest work on mechanizing decisions from typed links is Goknil, Kurtev, van den Berg and Veldhuis~\cite{s17} (2011) and Goknil, Kurtev, van den Berg and Spijkerman~\cite{s18} (2014). They give typed relations a formal semantics and derive inference, consistency checks and impact rules from it. This paper adds the closure state of a link type, with an authoritative reader of its complete stored relation, as the condition, the judged claim as the boundary, and reopening scoped to a link type. Build systems compute affected sets over typed dependency edges; see Mokhov, Mitchell and Peyton Jones~\cite{s19} (2018). Abstract argumentation is from Dung~\cite{s23} (1995). Assurance cases are reviewed in Bloomfield and Bishop~\cite{s22} (2010).
+
+The term collisions footnoted in Definition~\ref{closure-profile} are the semantically closed languages of Tarski~\cite{s34} (1944) and Priest~\cite{s35} (1984), and the semantic closure of Pattee~\cite{s36} (2001).
+
+The closure states, semantic holes, promotion, regression and evidence classes are from Part~IV~\cite{p4} of this series, \emph{Progressive Semantic Mechanization}. The structural model of systems, with kinds whose predicates read intended values, is Part~VIII~\cite{p8}, \emph{A Structural Theory of System Organization}. The acceptance calculation is Part~IX~\cite{p9}, \emph{Acceptance as Admission}. Its verdict fold factors through a projection that keeps the requirement identifiers, their mandatory flags and, for each row, the outcomes of its eligible materialized judgments (Part~IX, Proposition 14).
+
+\section{Limitations}
+
+Each result depends on its stated premises. Closure is a declaration of authority, not a proof of correctness, and no result here establishes that a reader, checker or link is correct. Format closure establishes mathematical determination by the closed view. It guarantees that a mechanism exists under the additional conditions of Theorem~\ref{closed-view-factorization} (3) and (4); neither existence result establishes that the mechanism is cheap or authorizes its adoption, which remains a promotion, or a replacement of an earlier mechanism, with its own evidence. The static closed share depends on the description, the declared read sets and scopes, and the intended meanings; establishing it needs premises or evidence, and it is not a measured mechanization rate. It counts a decision as closed on the instances where its closed readers are right, so a wrong reader can raise it; it should be reported with its uncovered mass. The check language, the weights and the read sets are inputs. Data-dependent protocols with unbounded state, distributed stores and concurrent rulings are outside this paper.
+
+\section{Reproducibility}\label{sec:repro}
+
+The script \texttt{simulate\_semantic\_closure.py} reproduces the finite instances and counterexamples in this paper with the standard library of Python 3.9 or later. Run
+\begin{quote}\small
+\texttt{python3 simulate\_semantic\_closure.py}
+\end{quote}
+It prints PASS or FAIL for each check, labelled by the paper item it supports, and exits with a nonzero status on any failure. The positive checks enumerate small formats and random finite instances with fixed seeds; they exercise every result of this paper. The negative controls assert false claims, each of which must be rejected; for example
+\begin{quote}\footnotesize
+\verb|python3 simulate_semantic_closure.py --negative-control affected-set-is-exact|
+\end{quote}
+prints \texttt{REJECTED false affected-set-is-exact claim (Proposition 21)} and exits 1. These finite checks do not replace the proofs.
+
+\section*{Code and data availability}
+
+The standard-library Python script \texttt{simulate\_semantic\_closure.py} reproduces the finite checks of Section~\ref{sec:repro}. No external data are required. It is at \url{https://github.com/ivmat/gated-computation-sim}.
+This paper is archived under DOI~\href{https://doi.org/10.5281/zenodo.24955417}{10.5281/zenodo.24955417}.
+
+\begin{thebibliography}{99}
+
+\bibitem{s1} R. H. Trigg and M. Weiser. TEXTNET: A Network-Based Approach to Text Handling. \emph{ACM Transactions on Office Information Systems} 4(1):1--23, 1986. \url{https://doi.org/10.1145/5401.5402}.
+
+\bibitem{s2} W3C OWL Working Group. \emph{OWL 2 Web Ontology Language Primer (Second Edition)}. W3C Recommendation, 11 December 2012. \url{https://www.w3.org/TR/owl2-primer/}.
+
+\bibitem{s3} B. Ramesh and M. Jarke. Toward Reference Models for Requirements Traceability. \emph{IEEE Transactions on Software Engineering} 27(1):58--93, 2001. \url{https://doi.org/10.1109/32.895989}.
+
+\bibitem{s4} A. Nanevski, F. Pfenning, and B. Pientka. Contextual Modal Type Theory. \emph{ACM Transactions on Computational Logic} 9(3):23, 2008. \url{https://doi.org/10.1145/1352582.1352591}.
+
+\bibitem{s5} C. Omar, I. Voysey, M. Hilton, J. Aldrich, and M. A. Hammer. Hazelnut: A Bidirectionally Typed Structure Editor Calculus. \emph{44th ACM Symposium on Principles of Programming Languages (POPL)}, pp.~86--99, 2017. \url{https://doi.org/10.1145/3009837.3009900}.
+
+\bibitem{s6} D. E. Denning. A Lattice Model of Secure Information Flow. \emph{Communications of the ACM} 19(5):236--243, 1976. \url{https://doi.org/10.1145/360051.360056}.
+
+\bibitem{s7} S. Abiteboul, R. Hull, and V. Vianu. \emph{Foundations of Databases}. Addison-Wesley, 1995. \url{http://webdam.inria.fr/Alice/}.
+
+\bibitem{s8} J. A. Goguen and J. Meseguer. Security Policies and Security Models. \emph{IEEE Symposium on Security and Privacy}, pp.~11--20, 1982. \url{https://doi.org/10.1109/SP.1982.10014}.
+
+\bibitem{s9} L. Segoufin and V. Vianu. Views and Queries: Determinacy and Rewriting. \emph{24th ACM Symposium on Principles of Database Systems (PODS)}, pp.~49--60, 2005. \url{https://doi.org/10.1145/1065167.1065174}.
+
+\bibitem{s10} A. Nash, L. Segoufin, and V. Vianu. Views and Queries: Determinacy and Rewriting. \emph{ACM Transactions on Database Systems} 35(3):1--41, 2010. \url{https://doi.org/10.1145/1806907.1806913}.
+
+\bibitem{s11} B. Meyer. Applying ``Design by Contract''. \emph{Computer} 25(10):40--51, 1992. \url{https://doi.org/10.1109/2.161279}.
+
+\bibitem{s12} R. B. Findler and M. Felleisen. Contracts for Higher-Order Functions. \emph{7th ACM SIGPLAN International Conference on Functional Programming (ICFP)}, pp.~48--59, 2002. \url{https://doi.org/10.1145/581478.581484}.
+
+\bibitem{s13} A. K. Wright and M. Felleisen. A Syntactic Approach to Type Soundness. \emph{Information and Computation} 115(1):38--94, 1994. \url{https://doi.org/10.1006/inco.1994.1093}.
+
+\bibitem{s14} J.-M. Nicolas. Logic for Improving Integrity Checking in Relational Data Bases. \emph{Acta Informatica} 18(3):227--253, 1982. \url{https://doi.org/10.1007/BF00263192}.
+
+\bibitem{s15} H. Gaifman. On Local and Non-Local Properties. In \emph{Proceedings of the Herbrand Symposium, Logic Colloquium '81}, Studies in Logic and the Foundations of Mathematics 107, pp.~105--135. North-Holland, 1982. \url{https://doi.org/10.1016/S0049-237X(08)71879-2}.
+
+\bibitem{s16} A. V. Aho and J. D. Ullman. Universality of Data Retrieval Languages. \emph{6th ACM Symposium on Principles of Programming Languages (POPL)}, pp.~110--119, 1979. \url{https://doi.org/10.1145/567752.567763}.
+
+\bibitem{s17} A. Goknil, I. Kurtev, K. van den Berg, and J.-W. Veldhuis. Semantics of Trace Relations in Requirements Models for Consistency Checking and Inferencing. \emph{Software and Systems Modeling} 10(1):31--54, 2011 (online 2009). \url{https://doi.org/10.1007/s10270-009-0142-3}.
+
+\bibitem{s18} A. Goknil, I. Kurtev, K. van den Berg, and W. Spijkerman. Change Impact Analysis for Requirements: A Metamodeling Approach. \emph{Information and Software Technology} 56(8):950--972, 2014. \url{https://doi.org/10.1016/j.infsof.2014.03.002}.
+
+\bibitem{s19} A. Mokhov, N. Mitchell, and S. Peyton Jones. Build Systems \`a la Carte. \emph{Proceedings of the ACM on Programming Languages} 2(ICFP):79, 2018. \url{https://doi.org/10.1145/3236774}.
+
+\bibitem{s20} R. Reiter. On Closed World Data Bases. In H. Gallaire and J. Minker, editors, \emph{Logic and Data Bases}, pp.~55--76. Plenum Press, 1978. \url{https://doi.org/10.1007/978-1-4684-3384-5_3}.
+
+\bibitem{s21} J. Cleland-Huang, C. K. Chang, and M. Christensen. Event-Based Traceability for Managing Evolutionary Change. \emph{IEEE Transactions on Software Engineering} 29(9):796--810, 2003. \url{https://doi.org/10.1109/TSE.2003.1232285}.
+
+\bibitem{s22} R. Bloomfield and P. Bishop. Safety and Assurance Cases: Past, Present and Possible Future -- an Adelard Perspective. In \emph{Making Systems Safer: Proceedings of the Eighteenth Safety-Critical Systems Symposium}, pp.~51--67. Springer, 2010. \url{https://doi.org/10.1007/978-1-84996-086-1_4}.
+
+\bibitem{s23} P. M. Dung. On the Acceptability of Arguments and its Fundamental Role in Nonmonotonic Reasoning, Logic Programming and $n$-Person Games. \emph{Artificial Intelligence} 77(2):321--357, 1995. \url{https://doi.org/10.1016/0004-3702(94)00041-X}.
+
+\bibitem{s24} J. J. Cimino. Desiderata for Controlled Medical Vocabularies in the Twenty-First Century. \emph{Methods of Information in Medicine} 37(4--5):394--403, 1998. \url{https://doi.org/10.1055/s-0038-1634558}.
+
+\bibitem{s25} L. Maranget. Warnings for Pattern Matching. \emph{Journal of Functional Programming} 17(3):387--421, 2007. \url{https://doi.org/10.1017/S0956796807006223}.
+
+\bibitem{s26} J. F. Roddick. A Survey of Schema Versioning Issues for Database Systems. \emph{Information and Software Technology} 37(7):383--393, 1995. \url{https://doi.org/10.1016/0950-5849(95)91494-K}.
+
+\bibitem{s27} P. Wadler. \emph{The Expression Problem}. Note to the Java Genericity mailing list, 1998. \url{https://homepages.inf.ed.ac.uk/wadler/papers/expression/expression.txt}.
+
+\bibitem{s28} M. Leucker and C. Schallhart. A Brief Account of Runtime Verification. \emph{Journal of Logic and Algebraic Programming} 78(5):293--303, 2009. \url{https://doi.org/10.1016/j.jlap.2008.08.004}.
+
+\bibitem{s29} K. Honda, N. Yoshida, and M. Carbone. Multiparty Asynchronous Session Types. \emph{35th ACM Symposium on Principles of Programming Languages (POPL)}, pp.~273--284, 2008. \url{https://doi.org/10.1145/1328438.1328472}.
+
+\bibitem{s30} E. J. Weyuker. On Testing Non-Testable Programs. \emph{The Computer Journal} 25(4):465--470, 1982. \url{https://doi.org/10.1093/comjnl/25.4.465}.
+
+\bibitem{s31} E. T. Barr, M. Harman, P. McMinn, M. Shahbaz, and S. Yoo. The Oracle Problem in Software Testing: A Survey. \emph{IEEE Transactions on Software Engineering} 41(5):507--525, 2015. \url{https://doi.org/10.1109/TSE.2014.2372785}.
+
+\bibitem{s32} J. Doyle. A Truth Maintenance System. \emph{Artificial Intelligence} 12(3):231--272, 1979. \url{https://doi.org/10.1016/0004-3702(79)90008-0}.
+
+\bibitem{s33} A. Gupta, I. S. Mumick, and V. S. Subrahmanian. Maintaining Views Incrementally. \emph{ACM SIGMOD International Conference on Management of Data}, pp.~157--166, 1993. \url{https://doi.org/10.1145/170035.170066}.
+
+\bibitem{s34} A. Tarski. The Semantic Conception of Truth: and the Foundations of Semantics. \emph{Philosophy and Phenomenological Research} 4(3):341--376, 1944. \url{https://doi.org/10.2307/2102968}.
+
+\bibitem{s35} G. Priest. Semantic Closure. \emph{Studia Logica} 43(1--2):117--129, 1984. \url{https://doi.org/10.1007/BF00935745}.
+
+\bibitem{s36} H. H. Pattee. The Physics of Symbols: Bridging the Epistemic Cut. \emph{BioSystems} 60(1--3):5--21, 2001. \url{https://doi.org/10.1016/S0303-2647(01)00104-6}.
+
+\bibitem{p4} I. Matija\v{s}evi\'c. Progressive Semantic Mechanization: Compiling Intellectual Work into Deterministic Programs with Typed Semantic Holes. Part IV of this series. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.23119225}.
+
+\bibitem{p8} I. Matija\v{s}evi\'c. A Structural Theory of System Organization: Requirements, Authority and Change in Gated Computation. Part VIII of this series. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.24945727}.
+
+\bibitem{p9} I. Matija\v{s}evi\'c. Acceptance as Admission: Evidence, Authority and Verdicts in Gated Computation. Part IX of this series. Zenodo preprint, 2026. \url{https://doi.org/10.5281/zenodo.24945734}.
+
+\end{thebibliography}
+
+\end{document}
