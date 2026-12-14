@@ -1,0 +1,172 @@
+\documentclass[11pt]{article}
+\emergencystretch=2em
+\usepackage[margin=1in,top=0.85in,bottom=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,enumitem,needspace}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\title{Corrections to the Gated-Computation Series\\[2pt]\large Errata for Parts I--X and the companion paper}
+\author{Ivo Matija\v{s}evi\'c}
+\date{Version 1.0, December 2026}
+\hypersetup{pdftitle={Corrections to the Gated-Computation Series},pdfauthor={Ivo Matija\v{s}evi\'c}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\mbox{#1}}}
+\newcommand{\Hraw}{H_{\mathrm{raw}}}
+\newcommand{\lirr}{\lambda_{\mathrm{irr}}}
+\newcommand{\SF}{\Sigma_F}
+\newcommand{\SN}{\Sigma_N}
+\newcommand{\lF}{\lambda_F}
+\newcommand{\D}{\mathcal D}
+% DOIs reserved 2026-12-13: this version, and the one for all versions.
+\newcommand{\errataline}{DOI of this version: \doi{10.5281/zenodo.25166221}. DOI for all versions, which opens the newest list: \doi{10.5281/zenodo.25166220}}
+\newcommand\blfootnote[1]{\begingroup\renewcommand\thefootnote{}\footnote{#1}\addtocounter{footnote}{-1}\endgroup}
+% \entry{id}{severity}{place}
+\newcommand{\entry}[3]{\par\needspace{10\baselineskip}\medskip\noindent\textbf{#1}\quad\emph{#2.}\quad #3\par\nopagebreak\smallskip}
+\newenvironment{fields}{\begin{description}[leftmargin=5.6em,labelwidth=5.1em,labelsep=0.5em,font=\normalfont\itshape,itemsep=1pt,topsep=1pt]}{\end{description}}
+\begin{document}
+\maketitle
+\blfootnote{\textcopyright~2026 Ivo Matija\v{s}evi\'c.\ This work is licensed under a Creative Commons
+Attribution 4.0 International (CC BY 4.0) license, \url{https://creativecommons.org/licenses/by/4.0/}.\ \errataline.}
+
+\noindent This document lists the known errors in the ten preprints of the series on gated computation and in their companion
+paper. It is the one place for corrections. The papers themselves are not changed by it. A later version of this document can add
+entries; an entry keeps its number and is never removed, only marked as withdrawn if it proves wrong.
+The newest version is always at \doi{10.5281/zenodo.25166220}.
+
+\paragraph{Summary.} There are eleven entries, in Parts I, II, IV, VIII and X. Five concern the statement of a theorem or proposition in
+Parts I and II: a factor, a premise or a strict inequality is wrong or missing as printed (I-2, I-3, II-2, II-3, II-4). One
+is a false claim in the discussion of Part I (I-1). The others are a wrong reference, an overstated remark and three missing
+words or premises. The following conclusions do not depend on the corrected points: the threshold theorem, the horizon ceiling and the optimal checkpoint interval of
+Part I, and the lower bound of Part II, by which sound gates of one family cannot go below that family's floor.
+
+\paragraph{What was checked.} Parts I and II were compared with Part V, which first published seven of these points as ``errata
+candidates'' (six of them are entries here; the seventh is in Section~\ref{sec:note}). The entries for Parts IV, VIII and X come from later work on
+their definitions. No paper was audited as a whole, so the absence of an entry is not evidence that a paper has no errors.
+
+\paragraph{Severity.} \emph{False claim}: the text asserts something that is false in the stated model. \emph{Statement}: a numbered
+statement needs a correction or a premise. \emph{Remark}: an explanatory sentence is too strong. \emph{Reference} and \emph{wording} do
+not affect a result.
+
+\needspace{18\baselineskip}\section{Corrections}
+
+\needspace{14\baselineskip}\subsection*{Part I: A Fault-Tolerance Threshold for Gated Agentic Computation\\ (\doi{10.5281/zenodo.20820968})}
+
+\entry{I-1}{False claim}{Section 8 (Limitations), paragraph ``Constant hazard''}
+\begin{fields}
+\item[Printed] A clustered or time-varying hazard ``leaves the mean checkpointing overhead governed by the same $\lambda$ but
+inflates its variance''.
+\item[Correction] The mean can change too. If each retry of a segment keeps the hazard $\lambda_i$ of that segment, the mean number of attempts for
+segments of length $s$ is the average of $e^{\lambda_i s}$. By convexity this is at least $e^{\bar\lambda s}$, and larger when the rates differ.
+Example: rates $0.2$ and $1.8$ in equal parts with $s=1$ give $3.64$; the constant rate $1$ gives $2.72$. The same holds for a deterministic
+$\lambda(t)$ that varies with the position in the work. The paragraph does not state a retry rule.
+\item[Affects] This paragraph. At the optimal intervals the difference can be small (Part V).
+\end{fields}
+
+\entry{I-2}{Statement}{Theorem 3 (Optimal checkpoint interval)}
+\begin{fields}
+\item[Printed] The minimal overhead is $\approx 1+2\sqrt{G\lambda}$.
+\item[Correction] The minimal overhead is $\bigl(1+2\sqrt{G\lambda}+O(G\lambda)\bigr)/(1-\beta_m)$. The printed value drops the factor
+$1/(1-\beta_m)$ of the cost $C(s)$ in the same theorem. It is right when $\beta_m$ is small. For $\beta_m=1/4$ the minimum tends to $4/3$, not to $1$, as $G\lambda\to0$.
+\item[Affects] The value of the minimum. The optimal interval $s^\star\approx\sqrt{G/\lambda}$ is unchanged.
+\end{fields}
+
+\entry{I-3}{Statement}{Proposition 1 (Stealth decomposition)}
+\begin{fields}
+\item[Printed] $\lirr+(1-\lirr)\rho^k\to\lirr$ as $k\to\infty$.
+\item[Correction] Add the premise $\rho<1$ (or $\lirr=1$). At $\rho=1$ the value is $1$ for every $k$, and more families do not help.
+\item[Affects] The limit at this endpoint.
+\end{fields}
+
+\needspace{14\baselineskip}\subsection*{Part II: Generated Gates Inherit Their Generator's Blind Spots\\ (\doi{10.5281/zenodo.20837102})}
+
+\entry{II-1}{Reference}{Reference [17], in the PDF of version 1.0 on Zenodo}
+\begin{fields}
+\item[Printed] Part I is cited with the DOI 10.5281/zenodo.20837102. That is the DOI of Part II itself.
+\item[Correction] The DOI of Part I is \doi{10.5281/zenodo.20820968}. The copy in the code repository has the right DOI.
+\item[Affects] The citation.
+\end{fields}
+
+\entry{II-2}{Statement}{Proposition 1 (Exogenous family)}
+\begin{fields}
+\item[Printed] The escape mass is reduced strictly below $\lF$ ``whenever $\SN$ does not contain $\SF$''.
+\item[Correction] The reduction is strict exactly when $\mu(\SF\setminus\SN)>0$. Under the uniform measure on $[0,1]$, $\SF=[0,1/2]$ is not contained in
+$\SN=[0,1/2)$, and the mass stays $1/2$. The statement is also right when containment is read up to $\mu$-null sets, as the paper reads equality.
+\item[Affects] Sets that differ only in mass zero.
+\end{fields}
+
+\entry{II-3}{Statement}{Proposition 2 (Reality-grounding), and the last line of its proof}
+\begin{fields}
+\item[Printed] The composed stack leaves the floor $\mu(\SF\setminus S)$.
+\item[Correction] Take an $F$-stack that accepts exactly the faults in $\SF$. Then the escape mass is at most $\mu(\SF\setminus S)$, with equality when the
+oracle also accepts every fault in $\SF\setminus S$. The oracle is arbitrary off $S$, so it can reject some of them. An $F$-stack that misses further faults can let more than $\SF\setminus S$ pass off $S$.
+\item[Affects] The value off the covered scope. The guarantee that no fault in $S$ passes is unchanged.
+\end{fields}
+
+\entry{II-4}{Statement}{Theorem 2 (GG2), the equality $\mathcal E^\star_F=\lF$}
+\begin{fields}
+\item[Printed] The equality holds ``for any closed self-generating verification system rooted in $F$''.
+\item[Correction] The equality needs a premise: the reachable gates contain, or approach in mass, a stack that rejects every fault outside $\SF$. A closure whose only gate accepts everything has the escape mass of all faults.
+The last sentence of the theorem mentions ``sufficient within-$F$ coverage'' and the proof uses it, but the statement does not require it. Without the premise the result is $\mathcal E^\star_F\ge\lF$, for sound gates.
+With gates that are only approximately sound, a tolerance for each gate does not by itself give a fixed tolerance for an arbitrarily large stack.
+\item[Affects] The upper half of the equality. The lower bound is the result to rely on.
+\end{fields}
+
+\needspace{14\baselineskip}\subsection*{Part IV: Progressive Semantic Mechanization\\ (\doi{10.5281/zenodo.23119225})}
+
+\entry{IV-1}{Wording}{Definition 7 and every later use of $\D(\cdot\mid S)$}
+\begin{fields}
+\item[Printed] Masses are conditional on a scope $S$, with no condition on $S$.
+\item[Correction] Assume $\D(S)>0$.
+\item[Affects] No result for scopes that receive inputs.
+\end{fields}
+
+\needspace{14\baselineskip}\subsection*{Part VIII: A Structural Theory of System Organization\\ (\doi{10.5281/zenodo.24945727})}
+
+\entry{VIII-1}{Wording}{Proposition 21 (Capacity bounds span and depth)}
+\begin{fields}
+\item[Printed] ``a tree with $n$ leaves and maximum depth $d$ needs $d\ge\lceil\log_k n\rceil$''.
+\item[Correction] Say which tree: the one whose inner nodes are the controls and whose children are the parts that each control directs. Its branching is then at most the span $k$. Only the proof uses this, as ``a tree of maximum branching $k$''.
+\item[Affects] The statement. The proof is right.
+\end{fields}
+
+\needspace{14\baselineskip}\subsection*{Part X: Semantic Closure at the Type Layer\\ (\doi{10.5281/zenodo.24955417})}
+
+\entry{X-1}{Remark}{Definition 1, Limits, last sentence}
+\begin{fields}
+\item[Printed] When a rule meaning is a function of element meanings, the correspondence between a format and a kind declaration of Part VIII ``is exact''.
+\item[Correction] That condition is not sufficient. A kind belongs to one carrier, and its predicate is written in a fixed first-order language over intended values. So each rule must also concern one carrier,
+its intended meaning must be expressible in that language, and the values it reads must be intended values. A kind also declares action classes, which a format does not have. Read the sentence as: under these conditions, the
+intended meanings of the rules can serve as kind predicates.
+\item[Affects] The remark. No result of Part X is known to use it.
+\end{fields}
+
+\entry{X-2}{Wording}{Definition 6 (Protocols and acceptance closure)}
+\begin{fields}
+\item[Printed] ``Every message instance carries, as a stored value, the tag of exactly one format''.
+\item[Correction] Add: and it is an instance of that format. The guard of a transition is a decision over the format, so it needs this.
+\item[Affects] The definition, where the premise is implicit.
+\end{fields}
+
+\subsection*{No entry}
+
+There is no entry at present for these papers:
+\begin{itemize}[itemsep=0pt,topsep=2pt]
+\item Part III (\doi{10.5281/zenodo.21456783}) and Part V (\doi{10.5281/zenodo.23293740});
+\item Part VI (\doi{10.5281/zenodo.23324667}) and Part VII (\doi{10.5281/zenodo.23449199});
+\item Part IX (\doi{10.5281/zenodo.24945734});
+\item companion paper \emph{Acceptance as a Protocol for Delegated Work} (\doi{10.5281/zenodo.23482715}).
+\end{itemize}
+
+\section{A stronger form of a correct statement}\label{sec:note}
+
+Theorem 2 of Part I (Horizon ceiling) is correct. It prints the bound with a factor $1+O(\lambda s)$. Part V (Corollary 10) shows that, under the fresh-retry
+assumptions of Part I and with a continuous horizon, $H\le\Hraw/\lambda_{\mathrm{st}}$ holds at every segment length, so the factor can be removed. It cannot be removed for the closed paths of
+Part IV. Proposition 1 of Part I prints its horizon bound without the factor; the same corollary justifies that form under fresh retries.
+
+\section{Check}
+
+The script \texttt{check\_errata.py} recomputes the examples for entries I-1 to I-3 and II-2 to II-4, and finds the printed texts in the sources of the papers (entry II-1 concerns only the PDF on Zenodo).
+With \texttt{-{}-control} it runs the same checks on the uncorrected statements, and each one fails. It checks finite examples and does not replace a proof.
+
+\section*{Report an error}
+
+Please open an issue at \url{https://github.com/ivmat/gated-computation-sim}.
+\end{document}

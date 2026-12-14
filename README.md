@@ -27,7 +27,9 @@ rely on its lower-bound direction. Paper 4's parameters are chosen, not measured
 | 10. Semantic Closure at the Type Layer | Which meanings can the types close before any program reads them? | [PDF](paper_semantic_closure.pdf) · [source](paper_semantic_closure.tex) | `python simulate_semantic_closure.py` |
 
 Read [paper summaries, assumptions and connections](docs/paper-series.md) for the
-full series overview and each paper's DOI.
+full series overview and each paper's DOI. Known errors are listed in the
+[corrections](errata.pdf) ([DOI](https://doi.org/10.5281/zenodo.25166220));
+`python check_errata.py` recomputes their examples.
 
 ## Quick start
 
