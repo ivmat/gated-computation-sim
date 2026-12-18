@@ -61,6 +61,11 @@ def e_i_3():
     return at(Fr(1), 50) - irr < Fr(1, 1000) if CONTROL else at(Fr(1), 50) == 1 and at(Fr(1, 2), 50) - irr < Fr(1, 1000)
 
 
+def e_iii_1():
+    """Entry III-1 restates the limit of I-3 in Part III: the same example decides it."""
+    return e_i_3()
+
+
 def stack(*blind):
     """Faults that every gate of the stack accepts. A gate is given by its blind set."""
     return frozenset.intersection(*map(frozenset, blind))
@@ -99,6 +104,18 @@ def e_ii_4():
     return only_trivial == len(F) if CONTROL else only_trivial > len(F) and covered == len(F)
 
 
+def e_ii_5():
+    mu = {"a": Fr(1, 2), "b": Fr(1, 2)}
+    F, N = {"a"}, {"a", "b"}  # N differs from F but contains it
+
+    def mass(A):
+        return sum(mu[x] for x in A)
+
+    reduced = mass(F & N) < mass(F)
+    print(f"  Sigma_N != Sigma_F: {N != F}; escape {mass(F & N)}, lambda_F {mass(F)}; mu(F - N) = {mass(F - N)}")
+    return reduced if CONTROL else N != F and not reduced and mass(F - N) == 0
+
+
 QUOTES = {  # file -> printed texts, with white space normalised
     "paper.tex": [r"leaves the \emph{mean} checkpointing overhead governed by the same $\lambda$",
                   r"with minimal overhead $\approx 1+2\sqrt{G\lambda}$",
@@ -106,7 +123,10 @@ QUOTES = {  # file -> printed texts, with white space normalised
     "paper_gg.tex": [r"with strict reduction below $\lF$ whenever $\SigN$ does not contain $\SigF$",
                      r"leaving floor $\mu(\SigF\setminus S)$",
                      r"For any closed self-generating verification system rooted in $F$, \[ \E^\star_F \;=\; \lF . \]",
-                     r"sufficient within-$F$ coverage"],
+                     r"sufficient within-$F$ coverage",
+                     r"$N$ must be \emph{exogenous}, $\SigN\neq\SigF$"],
+    "paper_floor.tex": [r"with $k$ independent families driving the reducible part to $\rho^k\to0$",
+                        r"$\lst^{(1{:}k)}=\lirr+(1-\lirr)\rho^{\,k}\to\lirr$"],
     "paper_psm.tex": [r"\pi(M)=\D\bigl(P(M)\mid S\bigr)"],
     "paper_system_organization.tex": [r"a tree with $n$ leaves and maximum depth $d$ needs $d\ge\lceil\log_k n\rceil$",
                                       r"A tree of maximum branching $k$ and depth $d$ has at most $k^d$ leaves"],
@@ -127,7 +147,7 @@ def quotes():
 
 
 def main():
-    checks = [e_i_1, e_i_2, e_i_3, e_ii_2, e_ii_3, e_ii_4]
+    checks = [e_i_1, e_i_2, e_i_3, e_iii_1, e_ii_2, e_ii_3, e_ii_4, e_ii_5]
     want = not CONTROL
     ok = True
     for c in checks:

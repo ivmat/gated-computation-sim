@@ -6,17 +6,18 @@
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \title{Corrections to the Gated-Computation Series\\[2pt]\large Errata for Parts I--X and the companion paper}
 \author{Ivo Matija\v{s}evi\'c}
-\date{Version 1.0, December 2026}
+\date{Version 1.1, December 2026}
 \hypersetup{pdftitle={Corrections to the Gated-Computation Series},pdfauthor={Ivo Matija\v{s}evi\'c}}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\mbox{#1}}}
 \newcommand{\Hraw}{H_{\mathrm{raw}}}
 \newcommand{\lirr}{\lambda_{\mathrm{irr}}}
+\newcommand{\lst}{\lambda_{\mathrm{st}}}
 \newcommand{\SF}{\Sigma_F}
 \newcommand{\SN}{\Sigma_N}
 \newcommand{\lF}{\lambda_F}
 \newcommand{\D}{\mathcal D}
-% DOIs reserved 2026-12-13: this version, and the one for all versions.
-\newcommand{\errataline}{DOI of this version: \doi{10.5281/zenodo.25166221}. DOI for all versions, which opens the newest list: \doi{10.5281/zenodo.25166220}}
+% DOIs reserved 2026-12-13 (all versions) and 2026-12-18 (version 1.1).
+\newcommand{\errataline}{DOI of this version: \doi{10.5281/zenodo.25393419}. DOI for all versions, which opens the newest list: \doi{10.5281/zenodo.25166220}}
 \newcommand\blfootnote[1]{\begingroup\renewcommand\thefootnote{}\footnote{#1}\addtocounter{footnote}{-1}\endgroup}
 % \entry{id}{severity}{place}
 \newcommand{\entry}[3]{\par\needspace{10\baselineskip}\medskip\noindent\textbf{#1}\quad\emph{#2.}\quad #3\par\nopagebreak\smallskip}
@@ -27,14 +28,14 @@
 Attribution 4.0 International (CC BY 4.0) license, \url{https://creativecommons.org/licenses/by/4.0/}.\ \errataline.}
 
 \noindent This document lists the known errors in the ten preprints of the series on gated computation and in their companion
-paper. It is the one place for corrections. The papers themselves are not changed by it. A later version of this document can add
+paper. Here ``the companion paper'' is \emph{Acceptance as a Protocol for Delegated Work}; Part IX uses the same words for Part VIII. It is the one place for corrections. The papers themselves are not changed by it. A later version of this document can add
 entries; an entry keeps its number and is never removed, only marked as withdrawn if it proves wrong.
 The newest version is always at \doi{10.5281/zenodo.25166220}.
 
-\paragraph{Summary.} There are eleven entries, in Parts I, II, IV, VIII and X. Five concern the statement of a theorem or proposition in
+\paragraph{Summary.} There are thirteen entries, in Parts I, II, III, IV, VIII and X. Five concern the statement of a theorem or proposition in
 Parts I and II: a factor, a premise or a strict inequality is wrong or missing as printed (I-2, I-3, II-2, II-3, II-4). One
-is a false claim in the discussion of Part I (I-1). The others are a wrong reference, an overstated remark and three missing
-words or premises. The following conclusions do not depend on the corrected points: the threshold theorem, the horizon ceiling and the optimal checkpoint interval of
+is a false claim in the discussion of Part I (I-1). One repeats the limit of I-3 in Part III (III-1). The others are a wrong reference, an overstated remark and four missing
+words or premises (one of them, II-5, the reading of ``exogenous''). The following conclusions do not depend on the corrected points: the threshold theorem, the horizon ceiling and the optimal checkpoint interval of
 Part I, and the lower bound of Part II, by which sound gates of one family cannot go below that family's floor.
 
 \paragraph{What was checked.} Parts I and II were compared with Part V, which first published seven of these points as ``errata
@@ -109,6 +110,22 @@ With gates that are only approximately sound, a tolerance for each gate does not
 \item[Affects] The upper half of the equality. The lower bound is the result to rely on.
 \end{fields}
 
+\entry{II-5}{Wording}{Discussion after Proposition 1 (Exogenous family): the hypothesis ``exogenous''}
+\begin{fields}
+\item[Printed] ``$N$ must be \emph{exogenous}, $\SN\neq\SF$''.
+\item[Correction] Read ``exogenous'' as $\mu(\SF\setminus\SN)>0$, as Part IV (Definition 9) defines it. The condition $\SN\neq\SF$ is not enough: a family with $\SN\supsetneq\SF$ is different from $F$ and lowers nothing, by entry II-2.
+\item[Affects] The stated hypothesis. Proposition 1, as corrected by entry II-2, is unchanged.
+\end{fields}
+
+\needspace{14\baselineskip}\subsection*{Part III: Escape, Cost, and Correlation at the Verification Floor of Gated Agentic Computation\\ (\doi{10.5281/zenodo.21456783})}
+
+\entry{III-1}{Statement}{Section 2 (the model of Part I), and the restatement of Part I's decomposition in the discussion of diversity}
+\begin{fields}
+\item[Printed] ``$k$ independent families driving the reducible part to $\rho^k\to0$'', and $\lst^{(1{:}k)}=\lirr+(1-\lirr)\rho^{\,k}\to\lirr$.
+\item[Correction] Add the premise $\rho<1$ (or $\lirr=1$), as in entry I-3. At $\rho=1$ the reducible part stays $1-\lirr$ for every $k$.
+\item[Affects] The two restatements of the limit. No result of Part III uses the endpoint $\rho=1$.
+\end{fields}
+
 \needspace{14\baselineskip}\subsection*{Part IV: Progressive Semantic Mechanization\\ (\doi{10.5281/zenodo.23119225})}
 
 \entry{IV-1}{Wording}{Definition 7 and every later use of $\D(\cdot\mid S)$}
@@ -149,7 +166,7 @@ intended meanings of the rules can serve as kind predicates.
 
 There is no entry at present for these papers:
 \begin{itemize}[itemsep=0pt,topsep=2pt]
-\item Part III (\doi{10.5281/zenodo.21456783}) and Part V (\doi{10.5281/zenodo.23293740});
+\item Part V (\doi{10.5281/zenodo.23293740});
 \item Part VI (\doi{10.5281/zenodo.23324667}) and Part VII (\doi{10.5281/zenodo.23449199});
 \item Part IX (\doi{10.5281/zenodo.24945734});
 \item companion paper \emph{Acceptance as a Protocol for Delegated Work} (\doi{10.5281/zenodo.23482715}).
@@ -163,7 +180,7 @@ Part IV. Proposition 1 of Part I prints its horizon bound without the factor; th
 
 \section{Check}
 
-The script \texttt{check\_errata.py} recomputes the examples for entries I-1 to I-3 and II-2 to II-4, and finds the printed texts in the sources of the papers (entry II-1 concerns only the PDF on Zenodo).
+The script \texttt{check\_errata.py} recomputes the examples for entries I-1 to I-3, II-2 to II-5 and III-1, and finds the printed texts in the sources of the papers (entry II-1 concerns only the PDF on Zenodo).
 With \texttt{-{}-control} it runs the same checks on the uncorrected statements, and each one fails. It checks finite examples and does not replace a proof.
 
 \section*{Report an error}
