@@ -40,10 +40,10 @@ Part I, and the lower bound of Part II, by which sound gates of one family canno
 
 \paragraph{What was checked.} Parts I and II were compared with Part V, which first published seven of these points as ``errata
 candidates'' (six of them are entries here; the seventh is in Section~\ref{sec:note}). The entries for Parts IV, VIII and X come from later work on
-their definitions. No paper was audited as a whole, so the absence of an entry is not evidence that a paper has no errors.
+their definitions. Entries II-5 and III-1 come from a later check of the restatements of entries II-2 and I-3; Part III was compared only for that check. No paper was audited as a whole, so the absence of an entry is not evidence that a paper has no errors.
 
 \paragraph{Severity.} \emph{False claim}: the text asserts something that is false in the stated model. \emph{Statement}: a numbered
-statement needs a correction or a premise. \emph{Remark}: an explanatory sentence is too strong. \emph{Reference} and \emph{wording} do
+statement, or its restatement in another part, needs a correction or a premise. \emph{Remark}: an explanatory sentence is too strong. \emph{Reference} and \emph{wording} do
 not affect a result.
 
 \needspace{18\baselineskip}\section{Corrections}
@@ -52,8 +52,8 @@ not affect a result.
 
 \entry{I-1}{False claim}{Section 8 (Limitations), paragraph ``Constant hazard''}
 \begin{fields}
-\item[Printed] A clustered or time-varying hazard ``leaves the mean checkpointing overhead governed by the same $\lambda$ but
-inflates its variance''.
+\item[Printed] A clustered or time-varying hazard ``leaves the \emph{mean} checkpointing overhead governed by the same $\lambda$ but
+inflates its \emph{variance}''.
 \item[Correction] The mean can change too. If each retry of a segment keeps the hazard $\lambda_i$ of that segment, the mean number of attempts for
 segments of length $s$ is the average of $e^{\lambda_i s}$. By convexity this is at least $e^{\bar\lambda s}$, and larger when the rates differ.
 Example: rates $0.2$ and $1.8$ in equal parts with $s=1$ give $3.64$; the constant rate $1$ gives $2.72$. The same holds for a deterministic
@@ -113,16 +113,16 @@ With gates that are only approximately sound, a tolerance for each gate does not
 \entry{II-5}{Wording}{Discussion after Proposition 1 (Exogenous family): the hypothesis ``exogenous''}
 \begin{fields}
 \item[Printed] ``$N$ must be \emph{exogenous}, $\SN\neq\SF$''.
-\item[Correction] Read ``exogenous'' as $\mu(\SF\setminus\SN)>0$, as Part IV (Definition 9) defines it. The condition $\SN\neq\SF$ is not enough: a family with $\SN\supsetneq\SF$ is different from $F$ and lowers nothing, by entry II-2.
+\item[Correction] Read ``exogenous'' as $\mu(\SF\setminus\SN)>0$, the condition that Part IV (Definition 9) states for exogenous-family evidence. The condition $\SN\neq\SF$ is not enough: a family with $\SN\supsetneq\SF$ is different from $F$ and lowers nothing, by entry II-2.
 \item[Affects] The stated hypothesis. Proposition 1, as corrected by entry II-2, is unchanged.
 \end{fields}
 
 \needspace{14\baselineskip}\subsection*{Part III: Escape, Cost, and Correlation at the Verification Floor of Gated Agentic Computation\\ (\doi{10.5281/zenodo.21456783})}
 
-\entry{III-1}{Statement}{Section 2 (the model of Part I), and the restatement of Part I's decomposition in the discussion of diversity}
+\entry{III-1}{Statement}{Section 2 (The model, recapped), and Section 3, the paragraph after Corollary 1 (Zero-escape needs a zero floor)}
 \begin{fields}
 \item[Printed] ``$k$ independent families driving the reducible part to $\rho^k\to0$'', and $\lst^{(1{:}k)}=\lirr+(1-\lirr)\rho^{\,k}\to\lirr$.
-\item[Correction] Add the premise $\rho<1$ (or $\lirr=1$), as in entry I-3. At $\rho=1$ the reducible part stays $1-\lirr$ for every $k$.
+\item[Correction] Add the premise $\rho<1$, as in entry I-3 (for the second formula, $\lirr=1$ also suffices). At $\rho=1$ the reducible part stays $1-\lirr$ for every $k$.
 \item[Affects] The two restatements of the limit. No result of Part III uses the endpoint $\rho=1$.
 \end{fields}
 
@@ -180,8 +180,8 @@ Part IV. Proposition 1 of Part I prints its horizon bound without the factor; th
 
 \section{Check}
 
-The script \texttt{check\_errata.py} recomputes the examples for entries I-1 to I-3, II-2 to II-5 and III-1, and finds the printed texts in the sources of the papers (entry II-1 concerns only the PDF on Zenodo).
-With \texttt{-{}-control} it runs the same checks on the uncorrected statements, and each one fails. It checks finite examples and does not replace a proof.
+The script \texttt{check\_errata.py} checks finite examples for entries I-1 to I-3, II-2 to II-5 and III-1 (III-1 reuses the example of I-3), and finds the printed texts in the sources of the papers (entry II-1 concerns only the PDF on Zenodo).
+With \texttt{-{}-control} it runs the same checks on the uncorrected statements, and each one fails; it also confirms that a planted text which the sources do not print is not found. It checks finite examples and does not replace a proof.
 
 \section*{Report an error}
 

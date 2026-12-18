@@ -117,7 +117,7 @@ def e_ii_5():
 
 
 QUOTES = {  # file -> printed texts, with white space normalised
-    "paper.tex": [r"leaves the \emph{mean} checkpointing overhead governed by the same $\lambda$",
+    "paper.tex": [r"leaves the \emph{mean} checkpointing overhead governed by the same $\lambda$ but inflates its \emph{variance}",
                   r"with minimal overhead $\approx 1+2\sqrt{G\lambda}$",
                   r"\lst^{(1:k)}=\lirr+(1-\lirr)\rho^{k}\;\xrightarrow[k\to\infty]{}\;\lirr"],
     "paper_gg.tex": [r"with strict reduction below $\lF$ whenever $\SigN$ does not contain $\SigF$",
@@ -130,18 +130,25 @@ QUOTES = {  # file -> printed texts, with white space normalised
     "paper_psm.tex": [r"\pi(M)=\D\bigl(P(M)\mid S\bigr)"],
     "paper_system_organization.tex": [r"a tree with $n$ leaves and maximum depth $d$ needs $d\ge\lceil\log_k n\rceil$",
                                       r"A tree of maximum branching $k$ and depth $d$ has at most $k^d$ leaves"],
-    "paper_semantic_closure.tex": [r"the correspondence is exact",
+    "paper_semantic_closure.tex": [r"When a rule meaning is a function of element meanings, as Theorem~\ref{closed-type-closes-acceptance} (4) assumes, the correspondence is exact",
                                    r"Every message instance carries, as a stored value, the tag of exactly one format"],
 }
 
 
+# Able-to-fail control for the quote check: a corrected reading that the source does not print.
+ABSENT = {"paper_gg.tex": [r"$N$ must be \emph{exogenous}, $\mu(\SigF\setminus\SigN)>0$"]}
+
+
 def quotes():
     bad = []
-    for f, texts in QUOTES.items():
+    for f, texts in (ABSENT if CONTROL else QUOTES).items():
         src = re.sub(r"\s+", " ", (SRC / f).read_text())
         bad += [(f, t) for t in texts if src.count(t) < 1]
     for b in bad:
         print("  not found:", b)
+    if CONTROL:
+        print(f"  {len(bad)} of {sum(map(len, ABSENT.values()))} planted absent texts not found")
+        return bool(bad)
     print(f"  {sum(map(len, QUOTES.values())) - len(bad)} of {sum(map(len, QUOTES.values()))} quoted texts found")
     return not bad
 
@@ -154,10 +161,9 @@ def main():
         r = c()
         ok &= r == want
         print(("ok   " if r == want else "FAIL ") + c.__name__)
-    if not CONTROL:
-        r = quotes()
-        ok &= r
-        print(("ok   " if r else "FAIL ") + "quotes")
+    r = quotes()
+    ok &= r
+    print(("ok   " if r else "FAIL ") + ("quotes (control: a planted absent text is not found)" if CONTROL else "quotes"))
     print("GREEN" if ok else "RED", "(control: every uncorrected statement fails)" if CONTROL and ok else "")
     return 0 if ok else 1
 
