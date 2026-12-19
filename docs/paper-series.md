@@ -1,4 +1,4 @@
-# The eleven papers
+# The twelve papers
 
 [Repository index](../README.md) · [Citation entries](citations.md)
 
@@ -160,6 +160,32 @@ only as a conditional target claim. Need is not observable, so the paper does no
 it pre-registers a study design instead. The prototype is a design and is not built, and the
 study has not run: this paper reports no empirical results.
 
+**12 — Does Memoized Judgment Pay?** *(Audited Reuse and Promotion in Gated Computation)* · **published**, DOI [10.5281/zenodo.25391289](https://doi.org/10.5281/zenodo.25391289) ·
+[`paper_memoization.pdf`](../paper_memoization.pdf) · [`paper_memoization.tex`](../paper_memoization.tex) · reproduce with
+[`simulate_memoization.py`](../simulate_memoization.py). Part IV of the gated-computation series models work as
+a program with typed semantic holes and prices promotion with a break-even that it leaves
+unmeasured. This paper is Part XII of the series. It builds on Part IV for holes, closure
+states and promotion; on Part IX for accept verdicts and their currency; on Part X for hole
+types and closed readers; on Part VIII for authorization and containment; on Part XI for hole
+instances, hole specifications and the shed rule; and on Part VI for the risk view. It asks
+one question: does reuse of admitted semantic judgments, and their promotion to rules, pay
+once it is done safely and every overhead is counted? A dependency-keyed cache serves a
+recorded answer only if eight validity checks hold: key equality, read rights, freshness,
+time to live, executor identity, verdict currency, standing and sharing scope. Template reuse
+is allowed only for outputs whose fields carry a checked provenance tag. Rules learned from
+admitted answers pass a shadow stage and a sequential promotion test. The paper proves,
+relative to stated mechanism rules and assumptions: that a semantic call at a closed site
+always follows a recorded reopen; that no hit is served outside its validity rule; that the
+explicit value of a hit, template hits included, discloses nothing outside the receiving
+instance's unshed ceiling; a bound on unchecked reuse before an independent check; a family-wise bound
+on promoting a rule whose evidence against the fresh path reaches a margin, valid under
+repeated looks and drift; and that demotion and attenuating rules never widen access rights.
+These properties are the conditions under which the counts mean something; they are not the
+main result. The main result is a measurement design: a pre-registered, staged study whose
+primary outcome is net benefit at independently audited answer quality against equally
+protected baselines. The study has not been run, and this paper reports no empirical
+results.
+
 **How they fit.** (1) derives, under its model, a floor set by the verification stack's shared blind
 spot; (2) argues that, under the paper's model, it cannot be lowered from inside a single model family,
 and what lowers it (imported diversity, reality-grounding); (3) works out what the floor costs, how it
@@ -174,13 +200,16 @@ authority; (9) treats acceptance as admission, with what evidence-based verdicts
 vocabularies and protocols — and states what that buys and where it stops;
 (11) measures least authority per work item instead of per role, with an instance ceiling, a work
 grant that changes only by authority faults, and a revocation deadline that does not depend on
-push delivery.
+push delivery;
+(12) asks whether reuse of admitted semantic judgments, and their promotion to rules, pays
+once it is done safely with audited quality against equally protected baselines, and
+pre-registers that measurement design instead of estimating it.
 
 **Scope of the claims.** These are unreviewed preprints. Their results are statements about the stated
 models, reproduced here by the included simulations and checks; none has been validated on a deployed agent
 system. Paper 2's headline equality (floor = blind-set mass) relies on an achievability assumption that
 deserves independent review; its lower-bound direction — the floor is *at least* the blind-set mass —
-is the claim to rely on. Paper 4 estimates none of its modeled quantities from data. Papers 5–11 are likewise
+is the claim to rely on. Paper 4 estimates none of its modeled quantities from data. Papers 5–12 are likewise
 mathematical models, not measurements; their scripts check finite instances and
 counterexamples and do not replace the proofs.
 
