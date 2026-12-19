@@ -1,6 +1,6 @@
 # Gated Agentic Computation — verification-floor papers
 
-Ten linked preprints on gated computation (its reliability limits, mechanization,
+Eleven linked preprints on gated computation (its reliability limits, mechanization,
 organization and acceptance), with simulations and finite-model checks.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -11,7 +11,7 @@ agents. Simulations check finite instances and numerical results; they do not
 replace proofs. Paper 2's floor equality depends on an achievability assumption;
 rely on its lower-bound direction. Paper 4's parameters are chosen, not measured.
 
-## The ten papers
+## The eleven papers
 
 | Paper | Question | Read | Reproduce |
 |---|---|---|---|
@@ -25,6 +25,7 @@ rely on its lower-bound direction. Paper 4's parameters are chosen, not measured
 | 8. A Structural Theory of System Organization | Which distinctions does a structural description of an organized system need? | [PDF](paper_system_organization.pdf) · [source](paper_system_organization.tex) | `python simulate_system_organization.py` |
 | 9. Acceptance as Admission | What can an evidence-based acceptance verdict guarantee? | [PDF](paper_acceptance_admission.pdf) · [source](paper_acceptance_admission.tex) | `python simulate_acceptance_admission.py` |
 | 10. Semantic Closure at the Type Layer | Which meanings can the types close before any program reads them? | [PDF](paper_semantic_closure.pdf) · [source](paper_semantic_closure.tex) | `python simulate_semantic_closure.py` |
+| 11. Least Authority per Work Item | How small can one work item's authority be made, and how does it change over its lifecycle? | [PDF](paper_least_authority.pdf) · [source](paper_least_authority.tex) | `python simulate_lifecycle.py` |
 
 Read [paper summaries, assumptions and connections](docs/paper-series.md) for the
 full series overview and each paper's DOI. Known errors are listed in the
@@ -41,7 +42,7 @@ python simulate.py
 ```
 
 This reproduces paper 1 and writes `gated_computation_validation_FULL.png` and
-`gate_cost_overhead.png`. The table above lists the other entry points. Papers 5–10
+`gate_cost_overhead.png`. The table above lists the other entry points. Papers 5–11
 use only the Python standard library. Paper 5 also reads
 [`fault_process_assessment.json`](fault_process_assessment.json) and the paper sources.
 
@@ -70,7 +71,7 @@ and [method](docs/paper-one.md#how-it-works).
 ## Citation
 
 Use the DOI for the paper you use. [Citation entries](docs/citations.md) contains
-all ten BibTeX records. [`CITATION.cff`](CITATION.cff) describes paper 1.
+all eleven BibTeX records. [`CITATION.cff`](CITATION.cff) describes paper 1.
 
 ## License
 

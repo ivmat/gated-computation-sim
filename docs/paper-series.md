@@ -1,4 +1,4 @@
-# The ten papers
+# The eleven papers
 
 [Repository index](../README.md) · [Citation entries](citations.md)
 
@@ -139,6 +139,27 @@ reported with the mass it leaves uncovered. Typing a link does not close a claim
 carries, and no check over the description separates correct from premature closure in
 general. These are mathematical models, not measurements.
 
+**11 — Least Authority per Work Item** *(Ceilings, Grants and Revocation in Gated Computation)* · **published**, DOI [10.5281/zenodo.25391287](https://doi.org/10.5281/zenodo.25391287) ·
+[`paper_least_authority.pdf`](../paper_least_authority.pdf) · [`paper_least_authority.tex`](../paper_least_authority.tex) · reproduce with
+[`simulate_lifecycle.py`](../simulate_lifecycle.py). Part IV models work as a program with typed semantic
+holes, each declaring authority. Part VIII gives static scoped ceilings for an abstract
+authorization relation. Part IX makes acceptance an evidence-based verdict on bound content.
+This paper asks how small the authority of one semantic hole, for one admitted work item,
+can be made, and how that authority can change in time. A role grants every right that any
+task of that role might use; one work item uses only a small part of it, and injected
+instructions or model errors turn the unused part into damage. The paper argues that least
+authority must be measured per work item, not per role, and defines an instance ceiling: a
+type ceiling intersected with the rights over the designated objects and the designator's own
+authority. A work grant starts inside its instance ceiling, grows only by authority faults
+decided mechanically or by a bound verdict, and shrinks by narrow, trim, shed and
+termination. It proves containment, child attenuation, a fail-closed lifecycle over
+authorization generations, and a revocation deadline that does not depend on push delivery,
+plus a menu leak bound, a fault-channel bound, three separation invariants, designation
+authority and quantity non-duplication. Noninterference modulo four named channels is stated
+only as a conditional target claim. Need is not observable, so the paper does not estimate it;
+it pre-registers a study design instead. The prototype is a design and is not built, and the
+study has not run: this paper reports no empirical results.
+
 **How they fit.** (1) derives, under its model, a floor set by the verification stack's shared blind
 spot; (2) argues that, under the paper's model, it cannot be lowered from inside a single model family,
 and what lowers it (imported diversity, reality-grounding); (3) works out what the floor costs, how it
@@ -150,13 +171,16 @@ mechanization is mandatory or forbidden; (7) shares scarce resources (attention,
 compute, time) among the options that (1)–(6) admit; (8) describes the organized system in which such work runs — its parts, use, state, history and
 authority; (9) treats acceptance as admission, with what evidence-based verdicts guarantee;
 (10) moves closure from the programs of (4) into the description language — formats, link types,
-vocabularies and protocols — and states what that buys and where it stops.
+vocabularies and protocols — and states what that buys and where it stops;
+(11) measures least authority per work item instead of per role, with an instance ceiling, a work
+grant that changes only by authority faults, and a revocation deadline that does not depend on
+push delivery.
 
 **Scope of the claims.** These are unreviewed preprints. Their results are statements about the stated
 models, reproduced here by the included simulations and checks; none has been validated on a deployed agent
 system. Paper 2's headline equality (floor = blind-set mass) relies on an achievability assumption that
 deserves independent review; its lower-bound direction — the floor is *at least* the blind-set mass —
-is the claim to rely on. Paper 4 estimates none of its modeled quantities from data. Papers 5–10 are likewise
+is the claim to rely on. Paper 4 estimates none of its modeled quantities from data. Papers 5–11 are likewise
 mathematical models, not measurements; their scripts check finite instances and
 counterexamples and do not replace the proofs.
 
