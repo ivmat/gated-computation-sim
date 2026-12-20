@@ -1,6 +1,6 @@
 # Gated Agentic Computation — verification-floor papers
 
-Twelve linked preprints on gated computation (its reliability limits, mechanization,
+Thirteen linked preprints on gated computation (its reliability limits, mechanization,
 organization and acceptance), with simulations and finite-model checks.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -11,7 +11,7 @@ agents. Simulations check finite instances and numerical results; they do not
 replace proofs. Paper 2's floor equality depends on an achievability assumption;
 rely on its lower-bound direction. Paper 4's parameters are chosen, not measured.
 
-## The twelve papers
+## The thirteen papers
 
 | Paper | Question | Read | Reproduce |
 |---|---|---|---|
@@ -27,6 +27,7 @@ rely on its lower-bound direction. Paper 4's parameters are chosen, not measured
 | 10. Semantic Closure at the Type Layer | Which meanings can the types close before any program reads them? | [PDF](paper_semantic_closure.pdf) · [source](paper_semantic_closure.tex) | `python simulate_semantic_closure.py` |
 | 11. Least Authority per Work Item | How small can one work item's authority be made, and how does it change over its lifecycle? | [PDF](paper_least_authority.pdf) · [source](paper_least_authority.tex) | `python simulate_lifecycle.py` |
 | 12. Does Memoized Judgment Pay? | Does safe, audited reuse of admitted judgments, and their promotion to rules, pay once every overhead is counted? | [PDF](paper_memoization.pdf) · [source](paper_memoization.tex) | `python simulate_memoization.py` |
+| 13. Gating by Intent | How can an organization gate high-stakes commands by what its principals intend, when the intents themselves are a target? | [PDF](paper_intent_authentication.pdf) · [source](paper_intent_authentication.tex) | `python simulate_intent_gate.py` |
 
 Read [paper summaries, assumptions and connections](docs/paper-series.md) for the
 full series overview and each paper's DOI. Known errors are listed in the
@@ -43,7 +44,7 @@ python simulate.py
 ```
 
 This reproduces paper 1 and writes `gated_computation_validation_FULL.png` and
-`gate_cost_overhead.png`. The table above lists the other entry points. Papers 5–12
+`gate_cost_overhead.png`. The table above lists the other entry points. Papers 5–13
 use only the Python standard library. Paper 5 also reads
 [`fault_process_assessment.json`](fault_process_assessment.json) and the paper sources.
 
@@ -72,7 +73,7 @@ and [method](docs/paper-one.md#how-it-works).
 ## Citation
 
 Use the DOI for the paper you use. [Citation entries](docs/citations.md) contains
-all twelve BibTeX records. [`CITATION.cff`](CITATION.cff) describes paper 1.
+all thirteen BibTeX records. [`CITATION.cff`](CITATION.cff) describes paper 1.
 
 ## License
 

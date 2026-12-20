@@ -1,4 +1,4 @@
-# The twelve papers
+# The thirteen papers
 
 [Repository index](../README.md) · [Citation entries](citations.md)
 
@@ -186,6 +186,30 @@ primary outcome is net benefit at independently audited answer quality against e
 protected baselines. The study has not been run, and this paper reports no empirical
 results.
 
+**13 — Gating by Intent** *(Authenticated Intent Issuance and Intent-Triggered Step-Up in Gated Computation)* · **published**, DOI [10.5281/zenodo.25391291](https://doi.org/10.5281/zenodo.25391291) ·
+[`paper_intent_authentication.pdf`](../paper_intent_authentication.pdf) · [`paper_intent_authentication.tex`](../paper_intent_authentication.tex) · reproduce with
+[`simulate_intent_gate.py`](../simulate_intent_gate.py). Builds on Part VIII for parties, roles and the
+authorization relation; on Part IX for admission and the trusted base; on Part IV for holes
+that may only propose; on Part X for the limit on separating correct from premature closure;
+on Part VI for irreversibility; and on Part XI for the hole instance and its work grant. It
+asks how an organization can gate high-stakes commands by what its principals intend, when
+the intents themselves are a target. An intent becomes an object only through an admitted,
+domain-separated envelope that a principal signs in a ceremony on a trusted path; quoted text,
+model output and accepted interpretations stay proposals, and no hole can issue. A founding
+act places the first root version and control grants in a genesis state, ending the regress
+of control, and every grant rooted in intent is shown to descend from an admitted or genesis
+version. A command that contradicts a standing intent draws a response from a grade table —
+none, or step-up with an authentication factor, a delay or a second party — and a conservative
+classifier sends every change that could lower a grade to a gated weakening path. Composed,
+the two halves give a channel-separation theorem: given the ceremony schedule, a session
+thief who holds no issuance key cannot add, reinterpret, weaken or replay an intent, and no
+action of the thief lowers a protected input of the gate. These results are proved under
+stated rules and assumptions, by construction or by reduction to unforgeability; one premise,
+that what was shown is what was signed, is an assumption with only a consistency check, not a
+proof. Issuance authenticates issuance, not meaning. Coercion, a careless principal, key
+theft before revocation, split destructive acts and anyone who can already read the intents
+stay undefended. A study protocol is pre-registered; nothing has been run.
+
 **How they fit.** (1) derives, under its model, a floor set by the verification stack's shared blind
 spot; (2) argues that, under the paper's model, it cannot be lowered from inside a single model family,
 and what lowers it (imported diversity, reality-grounding); (3) works out what the floor costs, how it
@@ -203,13 +227,16 @@ grant that changes only by authority faults, and a revocation deadline that does
 push delivery;
 (12) asks whether reuse of admitted semantic judgments, and their promotion to rules, pays
 once it is done safely with audited quality against equally protected baselines, and
-pre-registers that measurement design instead of estimating it.
+pre-registers that measurement design instead of estimating it;
+(13) gates high-stakes commands by authenticated standing intent, and composes issuance with
+intent-triggered gating so that a session thief without an issuance key cannot add, reinterpret,
+weaken or replay an intent.
 
 **Scope of the claims.** These are unreviewed preprints. Their results are statements about the stated
 models, reproduced here by the included simulations and checks; none has been validated on a deployed agent
 system. Paper 2's headline equality (floor = blind-set mass) relies on an achievability assumption that
 deserves independent review; its lower-bound direction — the floor is *at least* the blind-set mass —
-is the claim to rely on. Paper 4 estimates none of its modeled quantities from data. Papers 5–12 are likewise
+is the claim to rely on. Paper 4 estimates none of its modeled quantities from data. Papers 5–13 are likewise
 mathematical models, not measurements; their scripts check finite instances and
 counterexamples and do not replace the proofs.
 
