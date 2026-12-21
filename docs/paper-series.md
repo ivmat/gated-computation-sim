@@ -1,4 +1,4 @@
-# The thirteen papers
+# The fourteen papers
 
 [Repository index](../README.md) · [Citation entries](citations.md)
 
@@ -210,6 +210,35 @@ proof. Issuance authenticates issuance, not meaning. Coercion, a careless princi
 theft before revocation, split destructive acts and anyone who can already read the intents
 stay undefended. A study protocol is pre-registered; nothing has been run.
 
+**14 — Intent Inertia** *(Identity-Bound Admission of Change to Governing Intents, with Brake-Only Emergencies, in Gated Computation)* · **published**, DOI [10.5281/zenodo.25391293](https://doi.org/10.5281/zenodo.25391293) ·
+[`paper_intent_inertia.pdf`](../paper_intent_inertia.pdf) · [`paper_intent_inertia.tex`](../paper_intent_inertia.tex) · reproduce with
+[`simulate_inertia.py`](../simulate_inertia.py). Builds on Part XIII's authenticated issuance, gate
+contribution, polarity-aware order and mechanical brakes; on Part VIII for identity and
+succession; on Part IV for the local-intent projection; and on Part IX for admission as a
+guarded acceptance. Authenticated issuance stops a forged intent; it does not stop a real
+intent being changed, by many small authorized steps or by renaming, splitting, merging or
+re-creating it, until it says something its issuer never meant. This paper makes resistance
+to such change a mechanical admission property, intent inertia: an admission function prices
+each change by its change class, its mass (the re-check cost of its dependents) and its
+history, and returns a required force vector of delay, evidence, quorum and
+authority, where no component substitutes for another. Accounting binds to an accounting
+lineage that survives identity operations, so retirement and re-creation reset nothing.
+Relative to stated rules and assumptions, the paper proves: chain soundness; that identity
+operations and scope gains never lower accounting; an excursion bound from every baseline, up
+to a stated brake part; input protection and no cheaper split, so a change cut into pieces
+pays, at its last priced piece, the price of its whole departure, with decayed opening floors;
+a bound on the influence of other creators; that brakes cannot steer: a brake never narrows a
+protection, and it is free but accounted; a corrigibility property, "stop is free, steer is
+priced," under named conditions; and that delay is detection time under full-force capture.
+Self-amendment and reader-change are stated as two limits, the second a specialization of
+Part X. The paper does
+not claim goal safety: it claims only resistance to unauthenticated and under-forced change,
+and an authorized error, a coerced principal, collusion among real quorum members or a
+full-force compromise still succeed. A finite reference model runs one executable predicate
+per claim and 92 able-to-fail controls; a pre-registered measurement has not been run, and the
+paper reports no empirical results. A five-page reader's companion, which is not a part of the
+series, summarizes it: DOI [10.5281/zenodo.25497344](https://doi.org/10.5281/zenodo.25497344).
+
 **How they fit.** (1) derives, under its model, a floor set by the verification stack's shared blind
 spot; (2) argues that, under the paper's model, it cannot be lowered from inside a single model family,
 and what lowers it (imported diversity, reality-grounding); (3) works out what the floor costs, how it
@@ -230,13 +259,16 @@ once it is done safely with audited quality against equally protected baselines,
 pre-registers that measurement design instead of estimating it;
 (13) gates high-stakes commands by authenticated standing intent, and composes issuance with
 intent-triggered gating so that a session thief without an issuance key cannot add, reinterpret,
-weaken or replay an intent.
+weaken or replay an intent;
+(14) prices admitted change to a governing intent itself by its class, mass and history, so a
+change cut into many small authorized steps still pays, at its last priced piece, the price of its
+whole departure.
 
 **Scope of the claims.** These are unreviewed preprints. Their results are statements about the stated
 models, reproduced here by the included simulations and checks; none has been validated on a deployed agent
 system. Paper 2's headline equality (floor = blind-set mass) relies on an achievability assumption that
 deserves independent review; its lower-bound direction — the floor is *at least* the blind-set mass —
-is the claim to rely on. Paper 4 estimates none of its modeled quantities from data. Papers 5–13 are likewise
+is the claim to rely on. Paper 4 estimates none of its modeled quantities from data. Papers 5–14 are likewise
 mathematical models, not measurements; their scripts check finite instances and
 counterexamples and do not replace the proofs.
 
