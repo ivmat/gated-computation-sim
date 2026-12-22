@@ -1,4 +1,4 @@
-# The fourteen papers
+# The fifteen papers
 
 [Repository index](../README.md) · [Citation entries](citations.md)
 
@@ -239,6 +239,20 @@ per claim and 92 able-to-fail controls; a pre-registered measurement has not bee
 paper reports no empirical results. A five-page reader's companion, which is not a part of the
 series, summarizes it: DOI [10.5281/zenodo.25497344](https://doi.org/10.5281/zenodo.25497344).
 
+**15 — The Foundry Engine: Definitions** · **published**, DOI [10.5281/zenodo.25391285](https://doi.org/10.5281/zenodo.25391285) ·
+[`paper_foundry_engine_definitions.pdf`](../paper_foundry_engine_definitions.pdf) · [`paper_foundry_engine_definitions.tex`](../paper_foundry_engine_definitions.tex) · reproduce with
+[`check_definitions.py`](../check_definitions.py).
+Builds on all earlier parts. It defines a gated foundry, an organization of systems that
+produces artefacts under gates: an admitted history with one root, a production profile, a
+kernel that admits every change, and the acceptance relation that follows. It defines the
+foundry engine as twelve conditions that such an organization meets or fails, whatever it
+produces. Each definition says whether it uses, extends or adds to the earlier parts, and each
+condition names its kind of support: a theorem in a model, a mechanism proof, a design decision
+or a condition only. It has illustrations from a consumer game to a whole company, a possible
+path inside an operating system, a series glossary, a reading order and a list of open problems.
+It states no new theorem, and it claims no built system that meets the conditions. The script
+replays one worked trace in a toy model.
+
 **How they fit.** (1) derives, under its model, a floor set by the verification stack's shared blind
 spot; (2) argues that, under the paper's model, it cannot be lowered from inside a single model family,
 and what lowers it (imported diversity, reality-grounding); (3) works out what the floor costs, how it
@@ -262,13 +276,15 @@ intent-triggered gating so that a session thief without an issuance key cannot a
 weaken or replay an intent;
 (14) prices admitted change to a governing intent itself by its class, mass and history, so a
 change cut into many small authorized steps still pays, at its last priced piece, the price of its
-whole departure.
+whole departure;
+(15) gives one definition of the gated foundry and of the foundry engine, the twelve conditions that
+collect what the earlier parts support, and lists what stays open.
 
 **Scope of the claims.** These are unreviewed preprints. Their results are statements about the stated
 models, reproduced here by the included simulations and checks; none has been validated on a deployed agent
 system. Paper 2's headline equality (floor = blind-set mass) relies on an achievability assumption that
 deserves independent review; its lower-bound direction — the floor is *at least* the blind-set mass —
-is the claim to rely on. Paper 4 estimates none of its modeled quantities from data. Papers 5–14 are likewise
+is the claim to rely on. Paper 4 estimates none of its modeled quantities from data. Papers 5–15 are likewise
 mathematical models, not measurements; their scripts check finite instances and
 counterexamples and do not replace the proofs.
 
